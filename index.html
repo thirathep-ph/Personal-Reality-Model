@@ -423,7 +423,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const w=v*40, gap=3, bx=w>=0?50+gap:50+w-gap;
       html+=`<rect x="${bx}" y="${y-4}" width="${Math.abs(w)}" height="8" fill="${c}"/>`;
       html+=`<text x="6" y="${y+3}" font-size="8" fill="${txt}">δ${k}</text>`;
-      html+=`<text x="${w>=0?Math.min(96,bx+Math.abs(w)+3):Math.max(4,bx-3)}" y="${y-9}" font-size="7" fill="${c}" text-anchor="${w>=0?'start':'end'}">${v.toFixed(2)}</text>`;
+      const lx=w===0?53:(w>=0?Math.min(96,bx+Math.abs(w)+3):Math.max(4,bx-3));
+      html+=`<text x="${lx}" y="${y-9}" font-size="7" fill="${c}" text-anchor="${w<0?'end':'start'}">${v.toFixed(2)}</text>`;
     });
     vizEvent.innerHTML=html;
   }
@@ -545,7 +546,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('person'+p).onclick=()=>{
       current=p;
       ['Alice','Bob','Charlie'].forEach(q=>document.getElementById('person'+q).classList.toggle('active',q===p));
-      compute();record();
+      drift[p]={s:0,v:0,r:0};
+      history.length=0;
+      drawAllAxes();compute();record();
     };
   });
   function preset(id,dv,dr,exp){
