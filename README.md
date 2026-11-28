@@ -1,102 +1,96 @@
 # Personal Reality Model
 
-**A small conceptual model of why the same event makes different people feel different things — with an interactive simulator.**
-
-[Open the interactive demo →](https://thirathep-ph.github.io/Personal-Reality-Model/)
+**[Interactive demo →](https://thirathep-ph.github.io/Personal-Reality-Model/)**
 
 ![Personal Reality Model interface](preview.jpeg)
 
----
+## Abstract
 
-## What is this?
+We present a compact conceptual model of how an objective event becomes a subjective behavioral response. Each individual is described by a *personal reality* — a weighted set of valued objects positioned in a three-dimensional space of Safety, Value, and Reward — and by a *personal encoder* that maps events into an interpretation. The comparison of this interpretation with an expectation derived from personal reality produces a prediction-error vector. A softmax decision head converts that error into shares of behavioral energy across the three dimensions. The model accounts for three observed patterns: defensive escalation following perceived loss, emotional autonomy when expectations vanish, and recovery of Value and Reward when prediction error is acknowledged. An interactive single-file implementation accompanies this note.
 
-This repo contains two things: a short note explaining a model, and one HTML file you can open in a browser to play with it.
+## 1. Introduction
 
-It is **not** a scientific paper, not a theory of everything, and not self-help advice. It is a toy model built from an everyday observation:
+The same event can produce different responses in different individuals. We model this variability with two person-specific components: (i) a personal reality, determining what is valued and how much, and (ii) an encoder, determining how an event is read. Their interaction generates an interpretation, which is compared against an expectation rooted in personal reality. The resulting prediction error is not treated as a scalar mood but as a three-vector over Safety, Value, and Reward. Its components drive a competitive decision process: a reduction in Value or Reward increases the share claimed by Safety, corresponding to withdrawal, silence, or disengagement.
 
-> The same event can comfort one person and hurt another. Someone who "overreacts" is often protecting something they value. When nothing is expected, nothing feels like a betrayal.
+## 2. Model
 
-The model gives those observations a small mathematical structure so we can talk about them precisely.
+### 2.1 Personal reality
 
-## The idea in three sentences
-
-1. Every person carries a **personal reality** — a weighted collection of things they care about (people, objects, reputation, goals…). Different weights, different inner world.
-2. Everyone **reads events through their own encoder**. The event is objective; the interpretation is not.
-3. Behavior is a **competition between Safety, Value, and Reward**. When Value and Reward fall, Safety takes a larger share — which looks like withdrawal, silence, or cutting ties.
-
-## The model
-
-**Personal reality.** For person $p$, each thing $i$ they value has an importance $w_i^p$ and lands somewhere on three axes — Safety, Value, Reward:
+For individual $p$, each valued item $i$ carries an importance weight $w_i^p$ and a coordinate $\mathbf{z}_i^p=(s_i,v_i,r_i)$ in the Safety–Value–Reward space:
 
 $$
-\mathcal{W}^p=\{(w_i^p,\ \mathbf{z}_i^p)\},\qquad \mathbf{z}_i^p=(s_i,v_i,r_i)
+\mathcal{W}^p=\{(w_i^p,\mathbf{z}_i^p)\}.
 $$
 
-**Interpretation.** The encoder $f_p$ is personal. It combines what the person values, their own bias $b^p$, and the event $\delta(x_t)$:
+The collection $\mathcal{W}^p$ constitutes personal reality. Differences in weights and coordinates across individuals produce different baseline expectations.
+
+### 2.2 Encoder–Interpretation–Expectation
+
+The encoder $f_p$ is individual-specific. It combines personal weights, an encoding bias $b^p$, and item sensitivities $A_i$ to the event $\delta(x_t)$:
 
 $$
-I_t^p=\sum_i w_i^p\big(\mathbf{z}_i^p+b^p+A_i\,\delta(x_t)\big)
+I_t^p=\sum_i w_i^p\big(\mathbf{z}_i^p+b^p+A_i\,\delta(x_t)\big).
 $$
 
-**Expectation and error.** Expectation comes from personal reality itself; prediction error is the difference:
+Expectation is a function of personal reality alone:
 
 $$
-Exp_t^p=g(W^p),\qquad \Delta\Phi_t^p=I_t^p-Exp_t^p
+Exp_t^p=g(W^p),
 $$
 
-**Decision.** A loss to Value or Reward raises the Safety logit. Softmax turns the three logits into shares of the behavioral pool:
+and the emotional prediction error is the three-vector
 
 $$
-z_S=\kappa\max\!\big(0,-(\Delta\Phi_V+\Delta\Phi_R)\big),\quad z_V=\kappa\Delta\Phi_V,\quad z_R=\kappa\Delta\Phi_R
+\Delta\Phi_t^p=I_t^p-Exp_t^p.
+$$
+
+### 2.3 Decision head
+
+A loss to Value or Reward raises the Safety logit. Logits are delivered to a softmax head with temperature $\tau$:
+
+$$
+z_S=\kappa\max\!\big(0,-(\Delta\Phi_V+\Delta\Phi_R)\big),\quad
+z_V=\kappa\Delta\Phi_V,\quad z_R=\kappa\Delta\Phi_R,
 $$
 
 $$
-(S_t,V_t,R_t)=\mathrm{softmax}(z/\tau)
+(S_t,V_t,R_t)=\mathrm{softmax}(z/\tau).
 $$
 
-Shares always add up to 1. Nothing here predicts behavior — it only describes how the balance shifts.
+The resulting shares are non-negative and sum to unity. The homeostatic action policy selects the action minimizing distortion:
 
-## A worked example
+$$
+a_t=\arg\min_{a\in\mathcal{A}}\left|E_{\text{total}}(t)-\mathbf{w}_t^\top\big(\mathbf{z}_t+\Delta\mathbf{z}(a,\Delta\Phi_t)\big)\right|.
+$$
 
-Alice, under **Rejection shock** (event impact −0.3 on both Value and Reward):
+## 3. Worked example
 
-| Stage | Value (S, V, R) |
-|-------|-----------------|
+For Alice under rejection shock ($\delta_V=\delta_R=-0.3$), read from the implementation:
+
+| Stage | $(S,V,R)$ |
+|-------|-----------|
 | Interpretation $I$ | $(0.58,\ 0.20,\ 0.11)$ |
 | Expectation $Exp$ | $(0.95,\ 1.02,\ 0.66)$ |
 | Prediction error $\Delta\Phi$ | $(-0.37,\ -0.82,\ -0.54)$ |
 | Logits $z$ | $(1.63,\ -0.98,\ -0.65)$ |
-| Shares | $S=0.79,\ V=0.09,\ R=0.12$ |
+| Shares | $(0.79,\ 0.09,\ 0.12)$ |
 
-Value and Reward fall, so Safety takes the largest share — withdrawal or silence. Bob, under the **same event**, interprets it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74$: same event, different personal reality and encoder, different result.
+Under the same event, Bob's encoder yields $I=(0.18,0.58,0.08)$ and shares $(0.74,0.14,0.12)$. With $Exp\to0$, prediction error vanishes and shares return to $(0.33,0.33,0.33)$. When $I>Exp$, Value and Reward take the larger shares.
 
-Two other cases make the boundary clear:
+## 4. Interactive realization
 
-- **Emotional autonomy** ($Exp\to0$): no expectation is formed, $\Delta\Phi=0$, shares return to $(0.33,0.33,0.33)$.
-- **Gain** ($I>Exp$): $\Delta\Phi$ is positive, so Value and Reward take the larger shares instead.
+The accompanying page renders the chain in five sequential panels: event impact, personal encoder readings for three individuals, interpretation against expectation, prediction error, and the softmax decision. Four presets — baseline, rejection shock, autonomy, and gain — illustrate the corresponding regimes. Three additional vector panels display the personal realities of the three individuals and may be rotated by dragging.
 
-## Using the interactive page
+## 5. Behavioral phenomena
 
-Open `index.html` locally or use the demo link. The page walks through the chain in five panels:
+- **Defensive escalation.** Negative $\Delta\Phi_V$ or $\Delta\Phi_R$ increases $z_S$; Safety takes the larger share, corresponding to withdrawal, silence, or cutting ties.
+- **Emotional autonomy.** As $Exp\to0$, $\Delta\Phi\to0$ and the shares return to their neutral balance; behavior loses its dependence on external confirmation.
+- **De-escalation.** Reducing the need for Safety to compensate permits Value and Reward to recover their shares.
 
-1. **Event** — impact on Value and Reward (left = loss, right = gain).
-2. **Personal encoder** — the same event read by Alice, Bob, and Charlie.
-3. **Interpretation vs Expectation** — filled bars are $I$, hollow bars are $Exp$.
-4. **Prediction error** — above zero = gain, below zero = loss.
-5. **Decision** — logits above, resulting S · V · R shares below.
+## 6. Limitations
 
-Pick a person, move the sliders, then try the presets: **Baseline**, **Rejection shock**, **Autonomy**, **Gain**. The three vector panels at the bottom show each person's personal reality; drag them to rotate.
+The parameters $\kappa$ and $\tau$ are illustrative constants chosen for legibility, not estimates fitted to data. The model describes a shift in balance rather than predicting specific actions, and its three-dimensional reduction does not attempt to capture the full structure of subjective experience.
 
-## What this is not
+## Implementation
 
-- Not calibrated to data. The constants $\kappa=1.2$ and $\tau=1.2$ were chosen so the example is legible.
-- Not a prediction tool. It describes a shift in balance, not what someone will do.
-- Not a claim that emotions are three numbers. It is a deliberately small model of one pattern: losing Value/Reward makes Safety louder.
-
-## Files
-
-- `index.html` — the entire interactive page (single file, no build step).
-- `preview.jpeg` — screenshot shown above.
-- `README.md` — this note.
-
-GitHub Pages is enabled from the `main` branch at the root folder.
+`index.html` is a single self-contained page with no build step. GitHub Pages serves it from the `main` branch at the repository root.
