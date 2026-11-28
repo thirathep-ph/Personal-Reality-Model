@@ -59,8 +59,7 @@ flowchart LR
     I --> D
     D --> S[SVR Conservation w_S·S + w_V·V + w_R·R = 1]
     S --> a[Action a_t]
-    a -.->|feedback| W
-    a -.->|next round| x
+    a -.->|feedback/update| W
 ```
 
 ## Key Behavioral Insights
