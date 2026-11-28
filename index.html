@@ -62,7 +62,12 @@
   .notes { margin-top: 26px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
   /* 3D box */
-  .box3d { position: relative; width: 150px; height: 150px; margin: 0 auto 10px; perspective: 600px; }
+  .box3d { position: relative; width: 160px; height: 160px; margin: 0 auto 8px; perspective: 700px; }
+  .axis3d { position: absolute; font-size: 0.8rem; color: var(--muted); font-weight: 600; pointer-events: none; }
+  .x-axis { bottom: -18px; left: 45%; }
+  .y-axis { top: -18px; right: 45%; }
+  .z-axis { top: 20px; left: -18px; }
+  .emb-caption { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 4px; }
   .cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(25deg); }
   .face { position: absolute; width: 150px; height: 150px; background: rgba(74,111,165,0.15); border: 1px solid var(--line); backdrop-filter: blur(2px); }
   .front  { transform: rotateY(0deg) translateZ(75px); }
@@ -100,7 +105,7 @@
 
   <h2>Personal Reality (embedding space)</h2>
   <div class="card">
-    <div class="box3d">
+    <div class="box3d" style="margin-left:auto;margin-right:auto;">
       <div class="cube">
         <div class="face front"></div>
         <div class="face back"></div>
@@ -109,8 +114,12 @@
         <div class="face top"></div>
         <div class="face bottom"></div>
       </div>
+      <!-- axis labels -->
+      <div class="axis3d x-axis">x</div>
+      <div class="axis3d y-axis">y</div>
+      <div class="axis3d z-axis">z</div>
     </div>
-    <p style="font-size:0.85rem;color:var(--muted);text-align:center;">Static representation of personal reality as a multidimensional weight matrix — it does not move in this view.</p>
+    <p class="emb-caption">Static representation of personal reality as a point in a multidimensional weight space. It does not move in this view.</p>
   </div>
 
   <h2>Controls</h2>
