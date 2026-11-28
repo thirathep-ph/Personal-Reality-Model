@@ -1,5 +1,7 @@
 # Personal Reality Model
 
+**[Live interactive demo →](https://thirathep-ph.github.io/Personal-Reality-Model/)**
+
 ![Personal Reality Model interface](preview.jpeg)
 
 A minimalist computational note on a conceptual dynamical framework modeling human perception, emotion, and behavioral equilibrium. Formal toy model — not self-help advice.
