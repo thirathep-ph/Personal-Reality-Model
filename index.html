@@ -61,12 +61,6 @@
   .status { margin-top: 8px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
   .notes { margin-top: 26px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
-  /* 3D box */
-  .box3d { position: relative; width: 160px; height: 160px; margin: 0 auto 8px; perspective: 700px; }
-  .axis3d { position: absolute; font-size: 0.8rem; color: var(--muted); font-weight: 600; pointer-events: none; }
-  .x-axis { bottom: -18px; left: 45%; }
-  .y-axis { top: -18px; right: 45%; }
-  .z-axis { top: 20px; left: -18px; }
   .emb-caption { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 4px; }
   .cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(25deg); }
   .face { position: absolute; width: 150px; height: 150px; background: rgba(74,111,165,0.15); border: 1px solid var(--line); backdrop-filter: blur(2px); }
@@ -105,21 +99,8 @@
 
   <h2>Personal Reality (embedding space)</h2>
   <div class="card">
-    <div class="box3d" style="margin-left:auto;margin-right:auto;">
-      <div class="cube">
-        <div class="face front"></div>
-        <div class="face back"></div>
-        <div class="face right"></div>
-        <div class="face left"></div>
-        <div class="face top"></div>
-        <div class="face bottom"></div>
-      </div>
-      <!-- axis labels -->
-      <div class="axis3d x-axis">x</div>
-      <div class="axis3d y-axis">y</div>
-      <div class="axis3d z-axis">z</div>
-    </div>
-    <p class="emb-caption">Static representation of personal reality as a point in a multidimensional weight space. It does not move in this view.</p>
+    <svg id="emb3d" viewBox="0 0 140 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Personal reality in embedding space"></svg>
+    <p class="emb-caption">Personal reality is a point in a multidimensional weight space (x, y, z). Static in this view.</p>
   </div>
 
   <h2>Controls</h2>
@@ -354,7 +335,29 @@ document.addEventListener('DOMContentLoaded', () => {
     tsStatus.textContent = msg + ` steps=${n} [S=${cur.S.toFixed(2)} V=${cur.V.toFixed(2)} R=${cur.R.toFixed(2)}]`;
   }
 
+  function drawEmb3d() {
+    const svg = document.getElementById('emb3d');
+    const dark = root.classList.contains('dark');
+    const edge = dark ? '#555' : '#999';
+    const ax = dark ? '#888' : '#666';
+    const cx = 70, cy = 70, s = 40;
+    svg.innerHTML = `
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="${ax}"/></marker></defs>
+      <polyline points="${cx},${cy-s/2} ${cx+s/2},${cy-s/4} ${cx+s/2},${cy+s/4} ${cx},${cy+s/2} ${cx-s/2},${cy+s/4} ${cx-s/2},${cy-s/4} ${cx},${cy-s/2}" fill="none" stroke="${edge}" stroke-width="1.5"/>
+      <line x1="${cx}" y1="${cy-s/2}" x2="${cx}" y2="${cy+s/2}" stroke="${edge}" stroke-width="1.5"/>
+      <line x1="${cx+s/2}" y1="${cy-s/4}" x2="${cx+s/2}" y2="${cy+s/4}" stroke="${edge}" stroke-width="1.5"/>
+      <line x1="${cx-s/2}" y1="${cy-s/4}" x2="${cx-s/2}" y2="${cy+s/4}" stroke="${edge}" stroke-width="1.5"/>
+      <line x1="${cx}" y1="${cy}" x2="${cx+55}" y2="${cy+5}" stroke="${ax}" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="${cx+60}" y="${cy+10}" font-size="10" fill="${ax}">x</text>
+      <line x1="${cx}" y1="${cy}" x2="${cx-55}" y2="${cy+5}" stroke="${ax}" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="${cx-65}" y="${cy+10}" font-size="10" fill="${ax}">y</text>
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-55}" stroke="${ax}" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="${cx-4}" y="${cy-60}" font-size="10" fill="${ax}">z</text>
+    `;
+  }
+
   function drawAll() {
+    drawEmb3d();
     drawHist();
     drawTs();
     const cur = state.history.length ? state.history[state.history.length-1] : state;
