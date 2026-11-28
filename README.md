@@ -110,7 +110,7 @@ The accompanying page renders the chain in five sequential panels: event impact,
 
 Three vector panels display the personal realities of the three individuals and may be rotated by dragging.
 
-![Personal reality vectors of Alice, Bob, and Charlie](figures/personal-reality-vectors.png)
+![Personal reality vectors of Alice, Bob, and Charlie](figures/three-personal-realities.png)
 
 **Figure 2.** Personal realities of Alice, Bob, and Charlie in the Safety · Value · Reward space. Each dot is a valued item (money, partner, work, health, freedom); position reflects the importance each person assigns to that item along the three axes.
 
