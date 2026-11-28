@@ -357,13 +357,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawEieChart(I,Exp){
     const dark=root.classList.contains('dark');
-    const base=34, max=22, xp={s:20,v:50,r:80};
+    const base=34, gap=3, max=22, xp={s:20,v:50,r:80};
     let html=`<line x1="6" y1="${base+1}" x2="94" y2="${base+1}" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
     ['s','v','r'].forEach(k=>{
       const hi=clamp(I[k])*max, he=clamp(Exp[k])*max;
       const key=k.toUpperCase();
-      html+=`<rect x="${xp[k]-8}" y="${base-he}" width="7" height="${he}" fill="none" stroke="${dark?'#bbb':'#777'}" stroke-width="1.2"/>`;
-      html+=`<rect x="${xp[k]+1}" y="${base-hi}" width="7" height="${hi}" fill="${col(key)}"/>`;
+      html+=`<rect x="${xp[k]-8}" y="${base-gap-he}" width="7" height="${he}" fill="none" stroke="${dark?'#bbb':'#777'}" stroke-width="1.2"/>`;
+      html+=`<rect x="${xp[k]+1}" y="${base-gap-hi}" width="7" height="${hi}" fill="${col(key)}"/>`;
       html+=`<text x="${xp[k]}" y="46" font-size="8" text-anchor="middle" fill="${dark?'#aaa':'#666'}">${key}</text>`;
     });
     vizIE.innerHTML=html;
@@ -374,10 +374,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const axis=dark?'#999':'#d9d4cb', txt=dark?'#bbb':'#666';
     let html=`<line x1="50" y1="4" x2="50" y2="36" stroke="${axis}" stroke-width="1"/>`;
     [{k:'V',v:dv,c:col('V'),y:14},{k:'R',v:dr,c:col('R'),y:28}].forEach(({k,v,c,y})=>{
-      const w=v*40;
-      html+=`<rect x="${w>=0?50:50+w}" y="${y-4}" width="${Math.abs(w)}" height="8" fill="${c}"/>`;
+      const w=v*40, gap=3, bx=w>=0?50+gap:50+w-gap;
+      html+=`<rect x="${bx}" y="${y-4}" width="${Math.abs(w)}" height="8" fill="${c}"/>`;
       html+=`<text x="6" y="${y+3}" font-size="8" fill="${txt}">δ${k}</text>`;
-      html+=`<text x="${w>=0?Math.min(96,50+w+3):Math.max(4,50+w-3)}" y="${y-9}" font-size="7" fill="${c}" text-anchor="${w>=0?'start':'end'}">${v.toFixed(2)}</text>`;
+      html+=`<text x="${w>=0?Math.min(96,bx+Math.abs(w)+3):Math.max(4,bx-3)}" y="${y-9}" font-size="7" fill="${c}" text-anchor="${w>=0?'start':'end'}">${v.toFixed(2)}</text>`;
     });
     vizEvent.innerHTML=html;
   }
@@ -406,13 +406,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawDelta(dPhi){
     const dark=root.classList.contains('dark');
     const axis=dark?'#999':'#bbb', txt=dark?'#bbb':'#666';
+    const gap=3;
     let html=`<line x1="4" y1="20" x2="96" y2="20" stroke="${axis}" stroke-width="1"/>`;
     ['s','v','r'].forEach((k,i)=>{
       const x=20+i*30, v=dPhi[k], h=Math.min(6,Math.abs(v)*8);
       const c=v<0?col('S'):col('R');
-      const y=v<0?20:20-h;
+      const y=v<0?20+gap:20-gap-h;
       html+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${c}"/>`;
-      html+=`<text x="${x}" y="${v<0?31+h:20-h-9}" font-size="8" font-weight="600" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
+      html+=`<text x="${x}" y="${v<0?y+h+8:y-8}" font-size="8" font-weight="600" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
       html+=`<text x="${x}" y="46" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
     });
     vizDelta.innerHTML=html;
@@ -421,22 +422,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawDecision(z,S,V,R){
     const dark=root.classList.contains('dark');
     const txt=dark?'#bbb':'#666';
-    const mx=Math.max(0.01,...Object.values(z).map(Math.abs));
+    const mx=Math.max(0.01,...Object.values(z).map(Math.abs)), gap=3;
     let html='';
-    // logit row: baseline at y=20, value label above the row
+    // logit row: gap between bar and baseline
     html+=`<line x1="6" y1="21" x2="94" y2="21" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
     ['S','V','R'].forEach((k,i)=>{
       const x=20+i*30, v=z[k];
       const h=Math.min(8,Math.abs(v)/mx*8);
-      const y=v<0?20:20-h;
+      const y=v<0?20+gap:20-gap-h;
       html+=`<rect x="${x-4}" y="${y}" width="8" height="${h}" fill="${col(k)}" opacity="${v<0?0.5:1}"/>`;
       html+=`<text x="${x}" y="7" font-size="7" fill="${txt}" text-anchor="middle">z=${v.toFixed(2)}</text>`;
     });
-    // share row: baseline at y=46, axis label below
+    // share row: gap between bar and baseline
     html+=`<line x1="6" y1="47" x2="94" y2="47" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
     ['S','V','R'].forEach((k,i)=>{
       const x=20+i*30, sh={S,V,R}[k]*16;
-      html+=`<rect x="${x-4}" y="${47-sh}" width="8" height="${sh}" fill="${col(k)}"/>`;
+      html+=`<rect x="${x-4}" y="${47-gap-sh}" width="8" height="${sh}" fill="${col(k)}"/>`;
       html+=`<text x="${x}" y="56" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
     });
     vizDecision.innerHTML=html;

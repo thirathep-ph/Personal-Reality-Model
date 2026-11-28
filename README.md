@@ -104,7 +104,7 @@ Under the same event, Bob's encoder yields $I=(0.18,0.58,0.08)$ and shares $(0.7
 
 The accompanying page renders the chain in five sequential panels: event impact, personal encoder readings for three individuals, interpretation against expectation, prediction error, and the softmax decision. Four presets — baseline, rejection shock, autonomy, and gain — illustrate the corresponding regimes.
 
-![Five-step visualization of the model under rejection shock](figures/fig2-event-to-action.png)
+![Five-step visualization of the model under rejection shock](figures/fig2-event-to-action-v2.png)
 
 **Figure 2.** The five stages for Alice under rejection shock: event impact, personal encoder readings for Alice, Bob, and Charlie, interpretation against expectation, prediction error, and the softmax decision. Filled bars denote interpretation; hollow bars denote expectation.
 
