@@ -110,6 +110,10 @@ Bob, facing the same event, reads it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74
 
 **Figure 2.** Alice, Bob, and Charlie. Each dot is something they value — money, a partner, work, health, freedom. Where the dot sits shows how much that thing serves Safety, Value, or Reward for that person.
 
+## Scope *
+
+This is a simplified description of one pattern in how people respond to events — not an account of everything that makes a person who they are. Its constants were chosen to make the examples clear, not measured from data. It is not a clinical or diagnostic tool.
+
 ## 4. Conclusion
 
 This model links what a person values to how they read an event, and links that reading to a shifting balance between Safety, Value, and Reward. It reproduces a defensive response to loss, a level response when nothing is expected, and a recovery when Value and Reward rise. The constants in the model were chosen to make the examples clear, not measured from data; the model describes how a balance shifts rather than predicting what someone will do.
