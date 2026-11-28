@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Reality Model — SVR Equilibrium Simulator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  :root { --bg: #ffffff; --fg: #111827; --muted: #6b7280; --line: #e5e7eb; --accent: #2563eb; }
+  .dark { --bg: #0f172a; --fg: #f1f5f9; --muted: #94a3b8; --line: #1e293b; --accent: #3b82f6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: light dark; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; padding: 24px; }
+  @media (min-width: 700px) { body { max-width: 780px; margin: 0 auto; padding: 40px 24px; } }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
+  .katex { font-size: 1.05em; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin: 6px 0 2px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: grid; gap: 14px; }
+  @media (min-width: 700px) { .row { grid-template-columns: 1fr 1fr; } }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--bg); }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
+  button:hover { background: #f3f4f6; } .dark button:hover { background: #1e293b; }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .eq { margin: 10px 0; text-align: center; }
+  .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
+  svg { width: 100%; height: 160px; display: block; margin-top: 10px; }
+  .bar { transition: height 0.4s ease; }
+  .lab { font-size: 0.8rem; fill: var(--muted); text-anchor: middle; }
+  .val { font-size: 0.75rem; fill: var(--fg); font-weight: 600; text-anchor: middle; }
+  .dark .val { fill: #e2e8f0; }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .toggle { background: none; border: 1px solid var(--line); color: var(--fg); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Personal Reality Model</h1>
+  <button class="toggle" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+</header>
+
+<p style="color:var(--muted);font-size:0.9rem">Conceptual dynamical framework of perception, emotion, and behavioral equilibrium. Interactive SVR (Safety · Value · Reward) conservation simulator.</p>
+
+<div class="eq">
+  <span class="katex">\(I_t = E_{\mathcal{W}_t}(x_t)\)</span> &nbsp;•&nbsp;
+  <span class="katex">\(\Delta\Phi_t = I_t - Exp_t(\mathcal{W}_t)\)</span> &nbsp;•&nbsp;
+  <span class="katex">\(w_S S_t + w_V V_t + w_R R_t = 1\)</span>
+</div>
+
+<div class="row">
+  <div class="card">
+    <label>Event Impact on Value <span id="dvVal">0.00</span> (ΔV)</label>
+    <input type="range" id="dv" min="-0.6" max="0.6" step="0.05" value="0">
+    <label>Event Impact on Reward <span id="drVal">0.00</span> (ΔR)</label>
+    <input type="range" id="dr" min="-0.6" max="0.6" step="0.05" value="0">
+    <label>Expectation Level <span id="expVal">0.33</span> (Expₜ)</label>
+    <input type="range" id="exp" min="0" max="1" step="0.05" value="0.33">
+    <div class="presets">
+      <button id="pBaseline" class="active">Baseline Equilibrium</button>
+      <button id="pRejection">Unmet Expectation / Rejection Shock</button>
+      <button id="pAutonomy">Emotional Autonomy (Expₜ → 0)</button>
+    </div>
+  </div>
+  <div class="card">
+    <svg id="chart" viewBox="0 0 100 52" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SVR balance"></svg>
+    <div class="status" id="status">At equilibrium. Safety · Value · Reward balanced.</div>
+  </div>
+</div>
+
+<div class="hint">Interpretation: when ΔΦₜ &lt; 0 drives Value and Reward down, Safety auto-spikes to keep w_S·S + w_V·V + w_R·R = 1 — defensive withdrawal, silence, or cutting ties.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, { delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }] });
+  const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const tg = document.getElementById('themeToggle');
+  tg.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+  tg.onclick = () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    tg.textContent = isDark ? 'Light mode' : 'Dark mode';
+  };
+
+  const WS = 1/3, WV = 1/3, WR = 1/3;
+  const dvEl = document.getElementById('dv'), drEl = document.getElementById('dr'), expEl = document.getElementById('exp');
+  const dvV = document.getElementById('dvVal'), drV = document.getElementById('drVal'), expV = document.getElementById('expVal');
+  const svEl = document.getElementById('status');
+  const svg = document.getElementById('chart');
+  const names = ['S','V','R'];
+  const colors = { S: '#ef4444', V: '#3b82f6', R: '#10b981' };
+  const xPos = { S: 20, V: 50, R: 80 };
+  const els = names.map(k => {
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    const val = document.createElementNS('http://www.w3.org/2000/svg','text');
+    const lab = document.createElementNS('http://www.w3.org/2000/svg','text');
+    rect.setAttribute('class','bar'); rect.setAttribute('fill', colors[k]); rect.setAttribute('x', xPos[k]-9); rect.setAttribute('width', 18);
+    val.setAttribute('class','val');
+    lab.setAttribute('class','lab'); lab.setAttribute('x', xPos[k]); lab.setAttribute('y', 49); lab.textContent = k;
+    svg.appendChild(rect); svg.appendChild(val); svg.appendChild(lab);
+    return { rect, val };
+  });
+
+  const presets = {
+    Baseline: { dv: 0, dr: 0, exp: 0.33 },
+    Rejection: { dv: -0.3, dr: -0.3, exp: 0.7 },
+    Autonomy: { dv: 0, dr: 0, exp: 0 },
+  };
+  function setButtons(activeId) {
+    document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
+    const b = document.getElementById('p' + activeId); if (b) b.classList.add('active');
+  }
+  function apply(p) {
+    dvEl.value = p.dv; drEl.value = p.dr; expEl.value = p.exp;
+    dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
+    compute();
+  }
+  document.getElementById('pBaseline').onclick = () => { apply(presets.Baseline); setButtons('Baseline'); };
+  document.getElementById('pRejection').onclick = () => { apply(presets.Rejection); setButtons('Rejection'); };
+  document.getElementById('pAutonomy').onclick = () => { apply(presets.Autonomy); setButtons('Autonomy'); };
+  [dvEl, drEl, expEl].forEach(el => el.oninput = () => {
+    const p = { dv: +dvEl.value, dr: +drEl.value, exp: +expEl.value };
+    dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
+    setButtons(null); compute();
+  });
+
+  function clamp(v, a = 0, b = 1) { return Math.min(b, Math.max(a, v)); }
+  function compute() {
+    const dV = +dvEl.value, dR = +drEl.value, exp = +expEl.value;
+    const V = clamp(1/3 + dV), R = clamp(1/3 + dR);
+    const S = clamp(1 - V - R);
+    const I = (dV + dR) / 2;
+    const dPhi = I - exp;
+    const vals = { S, V, R };
+    names.forEach((k, i) => {
+      const { rect, val } = els[i];
+      const h = vals[k]*40;
+      rect.setAttribute('y', 42 - h); rect.setAttribute('height', h);
+      val.setAttribute('x', xPos[k]); val.setAttribute('y', 41 - h); val.textContent = vals[k].toFixed(2);
+    });
+    let msg;
+    if (S > 0.55) msg = 'Defensive state: Safety auto-spiked — withdrawal, silence, or cutting ties to restore balance.';
+    else if (dPhi < -0.15) msg = 'Negative emotional prediction error (ΔΦₜ &lt; 0): Value and Reward under pressure.';
+    else if (Math.abs(dPhi) < 0.05) msg = 'Equilibrium: w_S·S + w_V·V + w_R·R ≈ 1.';
+    else msg = 'Re-balancing in progress.';
+    svEl.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
+  }
+  compute();
+});
+</script>
+</body>
+</html>
