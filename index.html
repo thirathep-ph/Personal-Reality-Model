@@ -163,7 +163,7 @@
     </div>
     <div class="step">
       <div class="step-head"><span class="step-num">3</span><h3>Interpretation vs Expectation</h3></div>
-      <svg id="vizIE" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interpretation versus Expectation per axis"></svg>
+      <svg id="vizIE" viewBox="0 0 100 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interpretation versus Expectation per axis"></svg>
       <p>Filled = interpretation, hollow = expectation.</p>
     </div>
     <div class="step">
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const key=k.toUpperCase();
       html+=`<rect x="${xp[k]-8}" y="${base-he}" width="7" height="${he}" fill="none" stroke="${dark?'#bbb':'#777'}" stroke-width="1.2"/>`;
       html+=`<rect x="${xp[k]+1}" y="${base-hi}" width="7" height="${hi}" fill="${col(key)}"/>`;
-      html+=`<text x="${xp[k]}" y="40" font-size="8" text-anchor="middle" fill="${dark?'#888':'#666'}">${key}</text>`;
+      html+=`<text x="${xp[k]}" y="46" font-size="8" text-anchor="middle" fill="${dark?'#aaa':'#666'}">${key}</text>`;
     });
     vizIE.innerHTML=html;
   }
@@ -382,15 +382,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const pc={Alice:col('S'),Bob:col('V'),Charlie:col('R')};
     let html='';
     ['S','V','R'].forEach((k,i)=>{
-      html+=`<text x="${44+i*22}" y="7" font-size="7" fill="${txt}" text-anchor="middle">${k}</text>`;
+      html+=`<text x="${47+i*20}" y="7" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
     });
     ['Alice','Bob','Charlie'].forEach((p,ri)=>{
       const {I}=eieFor(p);
       const base=38-ri*11;
-      html+=`<text x="2" y="${base-2}" font-size="6.5" fill="${pc[p]}">${p}</text>`;
+      html+=`<text x="2" y="${base-2}" font-size="8" font-weight="600" fill="${pc[p]}">${p}</text>`;
       ['s','v','r'].forEach((k,ki)=>{
         const h=clamp(I[k])*9;
-        html+=`<rect x="${36+ki*22}" y="${base-h}" width="6" height="${h}" fill="${pc[p]}"/>`;
+        html+=`<rect x="${44+ki*20}" y="${base-h}" width="7" height="${h}" fill="${pc[p]}"/>`;
       });
     });
     vizEncoder.innerHTML=html;
@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const c=v<0?col('S'):col('R');
       const y=v<0?20:20-h;
       html+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${c}"/>`;
-      html+=`<text x="${x}" y="${v<0?20+h+6:20-h-3}" font-size="7" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
+      html+=`<text x="${x}" y="${v<0?30+h:20-h-6}" font-size="8" font-weight="600" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
       html+=`<text x="${x}" y="39" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
     });
     vizDelta.innerHTML=html;

@@ -8,6 +8,19 @@
 
 We present a compact conceptual model of how an objective event becomes a subjective behavioral response. Each individual is described by a *personal reality* — a weighted set of valued objects positioned in a three-dimensional space of Safety, Value, and Reward — and by a *personal encoder* that maps events into an interpretation. The comparison of this interpretation with an expectation derived from personal reality produces a prediction-error vector. A softmax decision head converts that error into shares of behavioral energy across the three dimensions. The model accounts for three observed patterns: defensive escalation following perceived loss, emotional autonomy when expectations vanish, and recovery of Value and Reward when prediction error is acknowledged. An interactive single-file implementation accompanies this note.
 
+```mermaid
+flowchart LR
+    x[Event x_t] --> E[Personal encoder f_p]
+    W[Personal reality W^p] --> E
+    W --> Exp[Expectation g W^p]
+    E --> I[Interpretation I_t]
+    I --> D[Prediction error ΔΦ_t]
+    Exp --> D
+    D --> Z[Logits z_S · z_V · z_R]
+    Z --> S[softmax → S · V · R shares]
+    S --> a[Action a_t]
+```
+
 ## 1. Introduction
 
 The same event can produce different responses in different individuals. We model this variability with two person-specific components: (i) a personal reality, determining what is valued and how much, and (ii) an encoder, determining how an event is read. Their interaction generates an interpretation, which is compared against an expectation rooted in personal reality. The resulting prediction error is not treated as a scalar mood but as a three-vector over Safety, Value, and Reward. Its components drive a competitive decision process: a reduction in Value or Reward increases the share claimed by Safety, corresponding to withdrawal, silence, or disengagement.
