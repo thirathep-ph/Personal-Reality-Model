@@ -6,103 +6,321 @@
 <title>Personal Reality Model — SVR Equilibrium Simulator</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>
-  :root { --bg: #ffffff; --fg: #111827; --muted: #6b7280; --line: #e5e7eb; --accent: #2563eb; }
-  .dark { --bg: #0f172a; --fg: #f1f5f9; --muted: #94a3b8; --line: #1e293b; --accent: #3b82f6; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { color-scheme: light dark; }
-  body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; padding: 24px; }
-  @media (min-width: 700px) { body { max-width: 780px; margin: 0 auto; padding: 40px 24px; } }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
-  h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
-  .katex { font-size: 1.05em; }
-  label { display: block; font-size: 0.85rem; color: var(--muted); margin: 6px 0 2px; }
+  :root {
+    --bg: #faf8f5;
+    --fg: #232221;
+    --muted: #6e6b66;
+    --line: #d9d4cb;
+    --card: #ffffff;
+    --accent: #4a6fa5;
+    --bar-s: #c0504d;
+    --bar-v: #4a6fa5;
+    --bar-r: #6a9a5f;
+  }
+  .dark {
+    --bg: #1a1816;
+    --fg: #eae7e2;
+    --muted: #9e9b94;
+    --line: #33302c;
+    --card: #252220;
+    --accent: #7d9bbf;
+    --bar-s: #d47a76;
+    --bar-v: #7d9bbf;
+    --bar-r: #8fb085;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 20px 90px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin: 0;
+    font-weight: 700;
+  }
+  .dek {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 420px;
+  }
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .theme-toggle:hover { border-color: var(--muted); }
+  .intro {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 40px;
+    border-left: 3px solid var(--line);
+    padding-left: 14px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 34px 0 12px;
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .eq {
+    margin: 14px 0;
+    text-align: center;
+  }
+  .eq .katex { font-size: 1.1em; }
+  .card {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 26px;
+  }
+  .sim-grid {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .sim-grid { grid-template-columns: 1fr 1fr; }
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
   input[type=range] { width: 100%; accent-color: var(--accent); }
-  .row { display: grid; gap: 14px; }
-  @media (min-width: 700px) { .row { grid-template-columns: 1fr 1fr; } }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: var(--bg); }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-  button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
-  button:hover { background: #f3f4f6; } .dark button:hover { background: #1e293b; }
-  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .eq { margin: 10px 0; text-align: center; }
-  .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
-  svg { width: 100%; height: 160px; display: block; margin-top: 10px; }
-  .bar { transition: height 0.4s ease; }
-  .lab { font-size: 0.8rem; fill: var(--muted); text-anchor: middle; }
-  .val { font-size: 0.75rem; fill: var(--fg); font-weight: 600; text-anchor: middle; }
-  .dark .val { fill: #e2e8f0; }
-  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
-  .toggle { background: none; border: 1px solid var(--line); color: var(--fg); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+  .value-chip {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .presets {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  button {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { background: #f5f3ee; }
+  .dark button:hover { background: #2e2b28; }
+  button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  /* hover tooltip */
+  [data-tip] { position: relative; cursor: help; text-decoration: underline dotted; text-decoration-color: var(--line); }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--fg);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 5px 9px;
+    border-radius: 5px;
+    white-space: normal;
+    max-width: 260px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    line-height: 1.4;
+  }
+  [data-tip]:hover::before {
+    content: "";
+    position: absolute;
+    bottom: 112%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px 5px 0;
+    border-style: solid;
+    border-color: var(--fg) transparent transparent transparent;
+    pointer-events: none;
+    z-index: 11;
+  }
+  svg { width: 100%; height: 150px; display: block; margin-top: 10px; }
+  .bar { transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom; }
+  .axis-label { font-size: 0.75rem; fill: var(--muted); text-anchor: middle; }
+  .axis-value { font-size: 0.7rem; fill: var(--fg); font-weight: 600; text-anchor: middle; dominant-baseline: hanging; }
+  .status {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    min-height: 1.5em;
+  }
+  .notes {
+    margin-top: 34px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .notes b { color: var(--fg); }
 </style>
-</head>
-<body>
-<header>
-  <h1>Personal Reality Model</h1>
-  <button class="toggle" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
-</header>
-
-<p style="color:var(--muted);font-size:0.9rem">Conceptual dynamical framework of perception, emotion, and behavioral equilibrium. Interactive SVR (Safety · Value · Reward) conservation simulator.</p>
-
-<div class="eq">
-  <span class="katex">\(I_t = E_{\mathcal{W}_t}(x_t)\)</span> &nbsp;•&nbsp;
-  <span class="katex">\(\Delta\Phi_t = I_t - Exp_t(\mathcal{W}_t)\)</span> &nbsp;•&nbsp;
-  <span class="katex">\(w_S S_t + w_V V_t + w_R R_t = 1\)</span>
-</div>
-
-<div class="row">
-  <div class="card">
-    <label>Event Impact on Value <span id="dvVal">0.00</span> (ΔV)</label>
-    <input type="range" id="dv" min="-0.6" max="0.6" step="0.05" value="0">
-    <label>Event Impact on Reward <span id="drVal">0.00</span> (ΔR)</label>
-    <input type="range" id="dr" min="-0.6" max="0.6" step="0.05" value="0">
-    <label>Expectation Level <span id="expVal">0.33</span> (Expₜ)</label>
-    <input type="range" id="exp" min="0" max="1" step="0.05" value="0.33">
-    <div class="presets">
-      <button id="pBaseline" class="active">Baseline Equilibrium</button>
-      <button id="pRejection">Unmet Expectation / Rejection Shock</button>
-      <button id="pAutonomy">Emotional Autonomy (Expₜ → 0)</button>
-    </div>
-  </div>
-  <div class="card">
-    <svg id="chart" viewBox="0 0 100 52" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SVR balance"></svg>
-    <div class="status" id="status">At equilibrium. Safety · Value · Reward balanced.</div>
-  </div>
-</div>
-
-<div class="hint">Interpretation: when ΔΦₜ &lt; 0 drives Value and Reward down, Safety auto-spikes to keep w_S·S + w_V·V + w_R·R = 1 — defensive withdrawal, silence, or cutting ties.</div>
-
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Personal Reality Model</h1>
+      <p class="dek">A conceptual dynamical framework of perception, emotion, and behavioral equilibrium.</p>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+  </header>
+
+  <div class="intro">
+    This is a toy model — not self-help advice. It treats “personal reality” as a weight matrix that updates from experience,
+    and behavior as an attempt to keep Safety · Value · Reward in balance when expectations are violated.
+  </div>
+
+  <h2>The equations</h2>
+  <div class="card">
+    <div class="eq">
+      <span class="katex">\(I_t = E_{\mathcal{W}_t}(x_t)\)</span>
+    </div>
+    <div class="eq">
+      <span class="katex">\(\Delta\Phi_t = I_t - Exp_t(\mathcal{W}_t)\)</span>
+    </div>
+    <div class="eq">
+      <span class="katex">\(w_S S_t + w_V V_t + w_R R_t = 1\)</span>
+    </div>
+    <div class="eq">
+      <span class="katex">\(a_t = \arg\min_{a \in \mathcal{A}} \left| 1 - \mathbf{w}_t^\top \left(\mathbf{z}_t + \Delta\mathbf{z}(a,\Delta\Phi_t)\right) \right|\)</span>
+    </div>
+  </div>
+
+  <h2>Thought experiment</h2>
+  <div class="card sim-grid">
+    <div class="controls">
+      <label>
+        Event Impact on Value <span class="value-chip" id="dvVal">0.00</span> (ΔV)
+        <span data-tip="How much the event changes perceived Value. Negative means a loss — e.g. rejection, criticism, failure.">?</span>
+      </label>
+      <input type="range" id="dv" min="-0.6" max="0.6" step="0.05" value="0">
+
+      <label>
+        Event Impact on Reward <span class="value-chip" id="drVal">0.00</span> (ΔR)
+        <span data-tip="How much the event changes perceived Reward. Negative means the event feels unrewarding or punishing.">?</span>
+      </label>
+      <input type="range" id="dr" min="-0.6" max="0.6" step="0.05" value="0">
+
+      <label>
+        Expectation Level <span class="value-chip" id="expVal">0.33</span> (Expₜ)
+        <span data-tip="What you expected before the event. High expectation + bad outcome = larger emotional delta.">?</span>
+      </label>
+      <input type="range" id="exp" min="0" max="1" step="0.05" value="0.33">
+
+      <div class="presets">
+        <button id="pBaseline" class="active" data-tip="No shock. Value, Reward, Safety stay near their priors (≈⅓ each).">Baseline Equilibrium</button>
+        <button id="pRejection" data-tip="Rejection shock: Value and Reward drop, so Safety spikes to keep the sum at 1. This is defensive withdrawal or silence.">Unmet Expectation / Rejection Shock</button>
+        <button id="pAutonomy" data-tip="Emotional autonomy: expectation → 0, so prediction error collapses regardless of what happens. Behavior stops reacting to others' updates.">Emotional Autonomy (Expₜ → 0)</button>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg id="chart" viewBox="0 0 100 52" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward balance"></svg>
+      <div class="status" id="status">At equilibrium. Safety · Value · Reward balanced.</div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <p><b>How to read it:</b> when ΔΦₜ &lt; 0 drives Value and Reward down, Safety auto-spikes so w_S·S + w_V·V + w_R·R stays equal to 1 — the model’s version of defensive withdrawal, silence, or cutting ties.</p>
+    <p><b>Emotional autonomy</b> (Expₜ → 0) means prediction error disappears even if the event is bad; behavior is no longer reactive to someone else’s outdated model of you.</p>
+  </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  renderMathInElement(document.body, { delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }] });
-  const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true }
+    ]
+  });
+
+  const root = document.documentElement;
+  const theme = localStorage.getItem('theme') ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.classList.toggle('dark', theme === 'dark');
   const tg = document.getElementById('themeToggle');
   tg.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
   tg.onclick = () => {
-    const isDark = document.documentElement.classList.toggle('dark');
+    const isDark = root.classList.toggle('dark');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     tg.textContent = isDark ? 'Light mode' : 'Dark mode';
   };
 
-  const WS = 1/3, WV = 1/3, WR = 1/3;
-  const dvEl = document.getElementById('dv'), drEl = document.getElementById('dr'), expEl = document.getElementById('exp');
-  const dvV = document.getElementById('dvVal'), drV = document.getElementById('drVal'), expV = document.getElementById('expVal');
-  const svEl = document.getElementById('status');
+  const dvEl = document.getElementById('dv');
+  const drEl = document.getElementById('dr');
+  const expEl = document.getElementById('exp');
+  const dvV = document.getElementById('dvVal');
+  const drV = document.getElementById('drVal');
+  const expV = document.getElementById('expVal');
+  const status = document.getElementById('status');
   const svg = document.getElementById('chart');
-  const names = ['S','V','R'];
-  const colors = { S: '#ef4444', V: '#3b82f6', R: '#10b981' };
+
+  const WS = 1/3, WV = 1/3, WR = 1/3;
   const xPos = { S: 20, V: 50, R: 80 };
-  const els = names.map(k => {
+  const colors = { S: '#c0504d', V: '#4a6fa5', R: '#6a9a5f' };
+  const darkColors = { S: '#d47a76', V: '#7d9bbf', R: '#8fb085' };
+
+  const els = {};
+  ['S','V','R'].forEach((k) => {
     const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
     const val = document.createElementNS('http://www.w3.org/2000/svg','text');
     const lab = document.createElementNS('http://www.w3.org/2000/svg','text');
-    rect.setAttribute('class','bar'); rect.setAttribute('fill', colors[k]); rect.setAttribute('x', xPos[k]-9); rect.setAttribute('width', 18);
-    val.setAttribute('class','val');
-    lab.setAttribute('class','lab'); lab.setAttribute('x', xPos[k]); lab.setAttribute('y', 49); lab.textContent = k;
-    svg.appendChild(rect); svg.appendChild(val); svg.appendChild(lab);
-    return { rect, val };
+    rect.setAttribute('class','bar');
+    rect.setAttribute('fill', colors[k]);
+    rect.setAttribute('x', xPos[k]-9);
+    rect.setAttribute('width', 18);
+    val.setAttribute('class','axis-value');
+    lab.setAttribute('class','axis-label');
+    lab.setAttribute('x', xPos[k]);
+    lab.setAttribute('y', 49);
+    lab.textContent = k;
+    svg.appendChild(rect);
+    svg.appendChild(val);
+    svg.appendChild(lab);
+    els[k] = { rect, val };
   });
 
   const presets = {
@@ -110,45 +328,74 @@ document.addEventListener('DOMContentLoaded', () => {
     Rejection: { dv: -0.3, dr: -0.3, exp: 0.7 },
     Autonomy: { dv: 0, dr: 0, exp: 0 },
   };
+
   function setButtons(activeId) {
     document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
-    const b = document.getElementById('p' + activeId); if (b) b.classList.add('active');
+    if (activeId) {
+      const b = document.getElementById('p' + activeId);
+      if (b) b.classList.add('active');
+    }
   }
+
   function apply(p) {
-    dvEl.value = p.dv; drEl.value = p.dr; expEl.value = p.exp;
-    dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
+    dvEl.value = p.dv;
+    drEl.value = p.dr;
+    expEl.value = p.exp;
+    dvV.textContent = p.dv.toFixed(2);
+    drV.textContent = p.dr.toFixed(2);
+    expV.textContent = p.exp.toFixed(2);
     compute();
   }
+
   document.getElementById('pBaseline').onclick = () => { apply(presets.Baseline); setButtons('Baseline'); };
   document.getElementById('pRejection').onclick = () => { apply(presets.Rejection); setButtons('Rejection'); };
   document.getElementById('pAutonomy').onclick = () => { apply(presets.Autonomy); setButtons('Autonomy'); };
+
   [dvEl, drEl, expEl].forEach(el => el.oninput = () => {
     const p = { dv: +dvEl.value, dr: +drEl.value, exp: +expEl.value };
-    dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
-    setButtons(null); compute();
+    dvV.textContent = p.dv.toFixed(2);
+    drV.textContent = p.dr.toFixed(2);
+    expV.textContent = p.exp.toFixed(2);
+    setButtons(null);
+    compute();
   });
 
   function clamp(v, a = 0, b = 1) { return Math.min(b, Math.max(a, v)); }
+
   function compute() {
-    const dV = +dvEl.value, dR = +drEl.value, exp = +expEl.value;
-    const V = clamp(1/3 + dV), R = clamp(1/3 + dR);
+    const dV = +dvEl.value;
+    const dR = +drEl.value;
+    const exp = +expEl.value;
+    const V = clamp(1/3 + dV);
+    const R = clamp(1/3 + dR);
     const S = clamp(1 - V - R);
     const I = (dV + dR) / 2;
     const dPhi = I - exp;
-    const vals = { S, V, R };
-    names.forEach((k, i) => {
-      const { rect, val } = els[i];
-      const h = vals[k]*40;
-      rect.setAttribute('y', 42 - h); rect.setAttribute('height', h);
-      val.setAttribute('x', xPos[k]); val.setAttribute('y', 41 - h); val.textContent = vals[k].toFixed(2);
+
+    ['S','V','R'].forEach((k) => {
+      const { rect, val } = els[k];
+      const v = { S, V, R }[k];
+      const h = v * 40;
+      rect.setAttribute('y', 42 - h);
+      rect.setAttribute('height', h);
+      val.setAttribute('x', xPos[k]);
+      val.setAttribute('y', 41 - h);
+      val.textContent = v.toFixed(2);
     });
+
     let msg;
-    if (S > 0.55) msg = 'Defensive state: Safety auto-spiked — withdrawal, silence, or cutting ties to restore balance.';
-    else if (dPhi < -0.15) msg = 'Negative emotional prediction error (ΔΦₜ &lt; 0): Value and Reward under pressure.';
-    else if (Math.abs(dPhi) < 0.05) msg = 'Equilibrium: w_S·S + w_V·V + w_R·R ≈ 1.';
-    else msg = 'Re-balancing in progress.';
-    svEl.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
+    if (S > 0.55) {
+      msg = 'Defensive state: Safety auto-spiked — withdrawal, silence, or cutting ties to restore balance.';
+    } else if (dPhi < -0.15) {
+      msg = 'Negative emotional prediction error (ΔΦₜ &lt; 0): Value and Reward under pressure.';
+    } else if (Math.abs(dPhi) < 0.05) {
+      msg = 'Equilibrium: w_S·S + w_V·V + w_R·R ≈ 1.';
+    } else {
+      msg = 'Re-balancing in progress.';
+    }
+    status.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
   }
+
   compute();
 });
 </script>
