@@ -16,6 +16,8 @@
     --bar-s: #c0504d;
     --bar-v: #4a6fa5;
     --bar-r: #6a9a5f;
+    --tip-bg: #333;
+    --tip-fg: #fff;
   }
   .dark {
     --bg: #1a1816;
@@ -27,6 +29,8 @@
     --bar-s: #d47a76;
     --bar-v: #7d9bbf;
     --bar-r: #8fb085;
+    --tip-bg: #faf8f5;
+    --tip-fg: #1a1816;
   }
   *, *::before, *::after { box-sizing: border-box; }
   body {
@@ -151,10 +155,10 @@
     bottom: 125%;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--fg);
-    color: #fff;
+    background: var(--tip-bg);
+    color: var(--tip-fg);
     font-size: 0.75rem;
-    padding: 5px 9px;
+    padding: 6px 10px;
     border-radius: 5px;
     white-space: normal;
     max-width: 260px;
@@ -162,6 +166,8 @@
     pointer-events: none;
     z-index: 10;
     line-height: 1.4;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
   }
   [data-tip]:hover::before {
     content: "";
@@ -171,14 +177,14 @@
     transform: translateX(-50%);
     border-width: 5px 5px 0;
     border-style: solid;
-    border-color: var(--fg) transparent transparent transparent;
+    border-color: var(--tip-bg) transparent transparent transparent;
     pointer-events: none;
     z-index: 11;
   }
   svg { width: 100%; height: 150px; display: block; margin-top: 10px; }
   .bar { transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom; }
   .axis-label { font-size: 0.75rem; fill: var(--muted); text-anchor: middle; }
-  .axis-value { font-size: 0.7rem; fill: var(--fg); font-weight: 600; text-anchor: middle; dominant-baseline: hanging; }
+  .axis-value { font-size: 0.7rem; fill: var(--fg); font-weight: 600; text-anchor: middle; }
   .status {
     margin-top: 10px;
     font-size: 0.9rem;
@@ -257,7 +263,7 @@
     </div>
 
     <div class="chart-wrap">
-      <svg id="chart" viewBox="0 0 100 52" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward balance"></svg>
+      <svg id="chart" viewBox="0 0 100 58" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward balance"></svg>
       <div class="status" id="status">At equilibrium. Safety · Value · Reward balanced.</div>
     </div>
   </div>
@@ -315,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     val.setAttribute('class','axis-value');
     lab.setAttribute('class','axis-label');
     lab.setAttribute('x', xPos[k]);
-    lab.setAttribute('y', 49);
+    lab.setAttribute('y', 54);
     lab.textContent = k;
     svg.appendChild(rect);
     svg.appendChild(val);
@@ -372,14 +378,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const I = (dV + dR) / 2;
     const dPhi = I - exp;
 
+    const barBottom = 46;
     ['S','V','R'].forEach((k) => {
       const { rect, val } = els[k];
       const v = { S, V, R }[k];
       const h = v * 40;
-      rect.setAttribute('y', 42 - h);
+      rect.setAttribute('y', barBottom - h);
       rect.setAttribute('height', h);
       val.setAttribute('x', xPos[k]);
-      val.setAttribute('y', 41 - h);
+      val.setAttribute('y', barBottom - h - 5);
       val.textContent = v.toFixed(2);
     });
 
