@@ -102,8 +102,11 @@
     text-align: center; background: var(--bg);
   }
   .axis-person-card h2 {
-    margin: 0 0 10px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;
+    margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;
   }
+  .rotate-hint { font-size: 0.7rem; color: var(--muted); margin-bottom: 6px; }
+  .rotate-btns { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
+  .rotate-btns button { padding: 2px 10px; font-size: 0.8rem; }
   #cardAlice h2 { color: var(--bar-s); }
   #cardBob h2 { color: var(--bar-v); }
   #cardCharlie h2 { color: var(--bar-r); }
@@ -175,16 +178,22 @@
     <div class="axes-row">
       <div class="axis-person-card" id="cardAlice">
         <h2>Alice</h2>
+        <div class="rotate-hint">drag or use ◀ ▶ to rotate</div>
+        <div class="rotate-btns"><button onclick="window.rotateAxis('Alice',-0.25)" aria-label="Rotate Alice left">◀</button><button onclick="window.rotateAxis('Alice',0.25)" aria-label="Rotate Alice right">▶</button></div>
         <svg id="svgAlice" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality in Safety · Value · Reward space"></svg>
         <p class="axis-caption"><b>Safety-first.</b> She protects what matters — stability and security come before gain. Under a shock, withdrawal is her default.</p>
       </div>
       <div class="axis-person-card" id="cardBob">
         <h2>Bob</h2>
+        <div class="rotate-hint">drag or use ◀ ▶ to rotate</div>
+        <div class="rotate-btns"><button onclick="window.rotateAxis('Bob',-0.25)" aria-label="Rotate Bob left">◀</button><button onclick="window.rotateAxis('Bob',0.25)" aria-label="Rotate Bob right">▶</button></div>
         <svg id="svgBob" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality in Safety · Value · Reward space"></svg>
         <p class="axis-caption"><b>Value-first.</b> He centres meaning and self-worth — what things mean to him matters more than reward or risk.</p>
       </div>
       <div class="axis-person-card" id="cardCharlie">
         <h2>Charlie</h2>
+        <div class="rotate-hint">drag or use ◀ ▶ to rotate</div>
+        <div class="rotate-btns"><button onclick="window.rotateAxis('Charlie',-0.25)" aria-label="Rotate Charlie left">◀</button><button onclick="window.rotateAxis('Charlie',0.25)" aria-label="Rotate Charlie right">▶</button></div>
         <svg id="svgCharlie" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality in Safety · Value · Reward space"></svg>
         <p class="axis-caption"><b>Reward-first.</b> She moves toward possibility and positive feedback — novelty and gain pull her forward.</p>
       </div>
@@ -413,6 +422,12 @@ document.addEventListener('DOMContentLoaded', () => {
     drawAxis('svgBob', 'Bob');
     drawAxis('svgCharlie', 'Charlie');
   }
+
+  window.rotateAxis = (person, delta) => {
+    rotation[person] += delta;
+    const map = { Alice: 'svgAlice', Bob: 'svgBob', Charlie: 'svgCharlie' };
+    drawAxis(map[person], person);
+  };
 
   drawAllAxes();
   compute();
