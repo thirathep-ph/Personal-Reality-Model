@@ -104,16 +104,16 @@ Under the same event, Bob's encoder yields $I=(0.18,0.58,0.08)$ and shares $(0.7
 
 The accompanying page renders the chain in five sequential panels: event impact, personal encoder readings for three individuals, interpretation against expectation, prediction error, and the softmax decision. Four presets — baseline, rejection shock, autonomy, and gain — illustrate the corresponding regimes.
 
-![Five-step visualization of the model under rejection shock](figure2.png)
+![Five-step visualization of the model under rejection shock](figures/fig2-event-to-action.png)
 
 **Figure 2.** The five stages for Alice under rejection shock: event impact, personal encoder readings for Alice, Bob, and Charlie, interpretation against expectation, prediction error, and the softmax decision. Filled bars denote interpretation; hollow bars denote expectation.
 
 Three vector panels display the personal realities of the three individuals and may be rotated by dragging.
 
-![Personal reality vectors of Alice, Bob, and Charlie](figure3.png)
+![Personal reality vectors of Alice, Bob, and Charlie](figures/fig3-personal-reality-vectors.png)
 
 **Figure 3.** Personal realities of Alice, Bob, and Charlie in the Safety · Value · Reward space. Each dot is a valued item (money, partner, work, health, freedom); position reflects the importance each person assigns to that item along the three axes.
 
 ## 4. Conclusion
 
-We have described a compact model in which personal reality and a personal encoder jointly determine how an event is interpreted, and in which a softmax decision head converts prediction error into Safety · Value · Reward shares. The worked example reproduces defensive escalation under loss, emotional autonomy when expectation vanishes, and recovery when Value and Reward rise. The parameters $\kappa$ and $\tau$ are illustrative constants chosen for legibility, not estimates fitted to data; the model describes a shift in balance rather than predicting specific actions, and its three-dimensional reduction does not attempt to capture the full structure of subjective experience. `index.html` is a single self-contained page implementing the model, served from the `main` branch at the repository root through GitHub Pages.
+We have described a compact model in which personal reality and a personal encoder jointly determine how an event is interpreted, and in which a softmax decision head converts prediction error into Safety · Value · Reward shares. The worked example reproduces defensive escalation under loss, emotional autonomy when expectation vanishes, and recovery when Value and Reward rise. The parameters $\kappa$ and $\tau$ are illustrative constants chosen for legibility, not estimates fitted to data; the model describes a shift in balance rather than predicting specific actions, and its three-dimensional reduction does not attempt to capture the full structure of subjective experience. `index.html` is a single self-contained page implementing the model, served from the `main` branch at the repository root through GitHub Pages. Figures are kept in `figures/`.
