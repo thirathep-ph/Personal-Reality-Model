@@ -70,6 +70,13 @@
   .step h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
   .step svg { height: 110px; margin: 0; }
   .step p { font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; }
+  .howto { font-size: 0.82rem; color: var(--fg); margin: 0 0 12px; }
+  .howto b { background: var(--accent); color: #fff; border-radius: 50%; padding: 1px 6px; font-size: 0.72rem; margin-right: 2px; }
+  .step-btn { background: var(--accent); color: #fff; border-color: var(--accent); margin-top: 12px; width: 100%; font-weight: 600; }
+  .step-btn.flash { background: var(--bar-r); border-color: var(--bar-r); }
+  .fine { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .fine summary { font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+  .fine label { margin-top: 10px; }
   .axes-row { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
   @media (min-width: 640px) { .axes-row { gap: 20px; } }
   .axis-person-card { flex: 1; min-width: 170px; border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px; text-align: center; background: var(--bg); }
@@ -110,44 +117,33 @@
   <h2>Thought experiment</h2>
   <div class="card sim-grid">
     <div class="controls">
-      <label>Person <span data-tip="Different personal reality weights, encoder bias, and history — same event, different result.">?</span></label>
+      <p class="howto"><b>1</b> Pick a person &nbsp; <b>2</b> Pick a situation &nbsp; <b>3</b> Press Step to watch it change</p>
+      <label>Person</label>
       <div class="people">
         <button id="personAlice" class="active">Alice</button>
         <button id="personBob">Bob</button>
         <button id="personCharlie">Charlie</button>
       </div>
-      <label>
-        Event impact on Value <span class="chip" id="dvVal">0.00</span> (δV)
-        <span data-tip="How much the event changes perceived Value. Negative means a loss — rejection, criticism, failure.">?</span>
-      </label>
-      <input type="range" id="dv" min="-0.6" max="0.6" step="0.05" value="0">
-      <label>
-        Event impact on Reward <span class="chip" id="drVal">0.00</span> (δR)
-        <span data-tip="How much the event changes perceived Reward. Negative means unrewarding or punishing.">?</span>
-      </label>
-      <input type="range" id="dr" min="-0.6" max="0.6" step="0.05" value="0">
-      <label>
-        Expectation level <span class="chip" id="expVal">0.33</span> (Expₜ)
-        <span data-tip="Strength of prior expectation. At 0, expectation vanishes — prediction error collapses.">?</span>
-      </label>
-      <input type="range" id="exp" min="0" max="1" step="0.05" value="0.33">
-      <label>
-        Decision sharpness <span class="chip" id="tauVal">1.20</span> (τ)
-        <span data-tip="Softmax temperature. Low τ = crisp decision. High τ = mixed shares.">?</span>
-      </label>
-      <input type="range" id="tau" min="0.3" max="2.0" step="0.05" value="1.2">
-      <label>
-        Learning rate <span class="chip" id="etaVal">0.10</span> (η)
-        <span data-tip="How quickly personal reality updates from prediction error. Used by the Step button.">?</span>
-      </label>
-      <input type="range" id="eta" min="0" max="0.5" step="0.01" value="0.1">
-      <div class="presets">
-        <button id="btnStep" data-tip="Apply W_{t+1} = W_t + η·ΔΦ_t to the selected person.">Step (update W)</button>
-        <button id="pBaseline" class="active" data-tip="No shock.">Baseline</button>
-        <button id="pRejection" data-tip="Rejection shock: Value and Reward drop.">Rejection shock</button>
-        <button id="pAutonomy" data-tip="Expectation → 0; prediction error collapses.">Autonomy (Exp → 0)</button>
-        <button id="pGain" data-tip="Expectation below interpretation (ΔΦ > 0): Value and Reward take the larger shares — satisfaction.">Gain (Exp &lt; I)</button>
+      <div class="presets" style="margin-top:14px;">
+        <button id="pBaseline">Baseline</button>
+        <button id="pRejection" class="active">Rejection shock</button>
+        <button id="pAutonomy">Autonomy (Exp → 0)</button>
+        <button id="pGain">Gain (Exp &lt; I)</button>
       </div>
+      <button id="btnStep" class="step-btn">Step — update personal reality →</button>
+      <details class="fine">
+        <summary>Fine-tune sliders</summary>
+        <label>Event impact on Value <span class="chip" id="dvVal">-0.30</span> (δV)</label>
+        <input type="range" id="dv" min="-0.6" max="0.6" step="0.05" value="-0.3">
+        <label>Event impact on Reward <span class="chip" id="drVal">-0.30</span> (δR)</label>
+        <input type="range" id="dr" min="-0.6" max="0.6" step="0.05" value="-0.3">
+        <label>Expectation level <span class="chip" id="expVal">0.70</span> (Expₜ)</label>
+        <input type="range" id="exp" min="0" max="1" step="0.05" value="0.7">
+        <label>Decision sharpness <span class="chip" id="tauVal">1.20</span> (τ)</label>
+        <input type="range" id="tau" min="0.3" max="2.0" step="0.05" value="1.2">
+        <label>Learning rate <span class="chip" id="etaVal">0.10</span> (η)</label>
+        <input type="range" id="eta" min="0" max="0.5" step="0.01" value="0.1">
+      </details>
     </div>
     <div class="chart-wrap">
       <svg id="chart" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward shares"></svg>
@@ -533,13 +529,18 @@ document.addEventListener('DOMContentLoaded', () => {
       compute();
     };
   });
-  function preset(dv,dr,exp){
-    dvEl.value=dv;drEl.value=dr;expEl.value=exp;chips();compute();
+  function preset(id,dv,dr,exp){
+    dvEl.value=dv;drEl.value=dr;expEl.value=exp;
+    ['pBaseline','pRejection','pAutonomy','pGain'].forEach(b=>document.getElementById(b).classList.toggle('active',b===id));
+    // reset accumulated drift and time-series when the situation changes
+    drift[current]={s:0,v:0,r:0};
+    history.length=0;
+    chips();drawAllAxes();compute();
   }
-  document.getElementById('pBaseline').onclick=()=>preset(0,0,0.33);
-  document.getElementById('pRejection').onclick=()=>preset(-0.3,-0.3,0.7);
-  document.getElementById('pAutonomy').onclick=()=>preset(0,0,0);
-  document.getElementById('pGain').onclick=()=>preset(0.3,0.3,0.1);
+  document.getElementById('pBaseline').onclick=()=>preset('pBaseline',0,0,0.33);
+  document.getElementById('pRejection').onclick=()=>preset('pRejection',-0.3,-0.3,0.7);
+  document.getElementById('pAutonomy').onclick=()=>preset('pAutonomy',0,0,0);
+  document.getElementById('pGain').onclick=()=>preset('pGain',0.3,0.3,0.1);
   document.getElementById('btnStep').onclick=()=>{
     const eta=+etaEl.value;
     const {dPhi}=eieFor(current);
@@ -557,6 +558,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const eS=Math.exp((zS2-m)/k), eV=Math.exp((zV2-m)/k), eR=Math.exp((zR2-m)/k), sm=eS+eV+eR;
     history.push({S:eS/sm, V:eV/sm, R:eR/sm});
     drawTs();
+    const btn=document.getElementById('btnStep');
+    btn.classList.add('flash');
+    setTimeout(()=>btn.classList.remove('flash'),250);
   };
   chips();drawAllAxes();compute();
 });
