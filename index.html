@@ -93,12 +93,15 @@
   .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); min-height: 1.5em; }
   .notes { margin-top: 34px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
-  /* Three axes row */
-  .axis-row { display: flex; gap: 14px; margin-top: 10px; }
-  @media (min-width: 640px) { .axis-row { gap: 20px; } }
-  .axis-card { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-align: center; background: var(--card); }
-  .axis-name { font-size: 2rem; font-weight: 700; margin: 6px 0 4px; }
-  .axis-desc { font-size: 0.8rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  /* Three 3D axis panels */
+  .axes-row { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+  @media (min-width: 640px) { .axes-row { gap: 20px; } }
+  .axis-panel { flex: 1; min-width: 180px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; background: var(--card); }
+  .axis-panel h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
+  #axisAlice h3 { color: var(--bar-s); }
+  #axisBob h3 { color: var(--bar-v); }
+  #axisCharlie h3 { color: var(--bar-r); }
+  .axis-caption { font-size: 0.8rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -157,26 +160,23 @@
     </div>
   </div>
 
-  <h2>The three axes</h2>
+  <h2>Personal reality in embedding space</h2>
   <div class="card">
-    <div class="axis-row">
-      <div class="axis-card" style="border-color: var(--bar-s);">
-        <div class="axis-name" style="color: var(--bar-s);">S</div>
-        <svg id="barS" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="axis-val" id="valS">0.33</div>
-        <div class="axis-desc">Safety — protection, withdrawal, boundaries</div>
+    <div class="axes-row">
+      <div class="axis-panel" id="axisAlice">
+        <h3>Alice</h3>
+        <svg id="svgAlice" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality vectors"></svg>
+        <p class="axis-caption">Each dot = one thing she values. Position shows how much it serves Safety · Value · Reward.</p>
       </div>
-      <div class="axis-card" style="border-color: var(--bar-v);">
-        <div class="axis-name" style="color: var(--bar-v);">V</div>
-        <svg id="barV" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="axis-val" id="valV">0.33</div>
-        <div class="axis-desc">Value — what matters, self-worth, meaning</div>
+      <div class="axis-panel" id="axisBob">
+        <h3>Bob</h3>
+        <svg id="svgBob" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality vectors"></svg>
+        <p class="axis-caption">Same things as Alice — but placed where Bob feels they belong.</p>
       </div>
-      <div class="axis-card" style="border-color: var(--bar-r);">
-        <div class="axis-name" style="color: var(--bar-r);">R</div>
-        <svg id="barR" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="axis-val" id="valR">0.33</div>
-        <div class="axis-desc">Reward — pleasure, gain, positive feedback</div>
+      <div class="axis-panel" id="axisCharlie">
+        <h3>Charlie</h3>
+        <svg id="svgCharlie" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality vectors"></svg>
+        <p class="axis-caption">Same things again — Charlie’s reality is different from both.</p>
       </div>
     </div>
   </div>
@@ -184,7 +184,7 @@
   <div class="notes">
     <p><b>How to read it:</b> when ΔΦₜ &lt; 0 drives Value and Reward down, Safety auto-spikes so w_S·S + w_V·V + w_R·R stays equal to 1 — the model’s version of defensive withdrawal, silence, or cutting ties.</p>
     <p><b>Emotional autonomy</b> (Expₜ → 0) means prediction error disappears even if the event is bad; behavior is no longer reactive to someone else’s outdated model of you.</p>
-    <p><b>Why people differ:</b> Personal Reality is multidimensional — the axes each of us weights most (people, objects, reputation, goals) shape our priors for Safety, Value, and Reward. That is why the same rejection can make one person withdraw defensively while another barely reacts.</p>
+    <p><b>Why people differ:</b> Alice, Bob, and Charlie annotate the same items (money, partner, work…) but place them at different coordinates in the Safety · Value · Reward space. That is why the same event moves them into different balances.</p>
   </div>
 </div>
 
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isDark = root.classList.toggle('dark');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     tg.textContent = isDark ? 'Light mode' : 'Dark mode';
-    drawAxes();
+    drawAllAxes();
   };
 
   const dvEl = document.getElementById('dv');
@@ -285,11 +285,6 @@ document.addEventListener('DOMContentLoaded', () => {
       val.setAttribute('x', xPos[k]); val.setAttribute('y', barBottom - h - 6); val.textContent = v.toFixed(2);
     });
 
-    document.getElementById('valS').textContent = S.toFixed(2);
-    document.getElementById('valV').textContent = V.toFixed(2);
-    document.getElementById('valR').textContent = R.toFixed(2);
-    drawAxes();
-
     let msg;
     if (S > 0.55) {
       msg = 'Defensive state: Safety auto-spiked — withdrawal, silence, or cutting ties to restore balance.';
@@ -303,20 +298,86 @@ document.addEventListener('DOMContentLoaded', () => {
     status.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
   }
 
-  function drawAxes() {
+  /* ---------- 3D embedding space (three panels) ---------- */
+  const items = [
+    { label: 'Money',   s: 0.1, v: 0.7, r: 0.2, color: '#b45309' },
+    { label: 'Partner', s: 0.5, v: 0.6, r: 0.2, color: '#be185d' },
+    { label: 'Work',    s: 0.3, v: 0.5, r: 0.4, color: '#1d4ed8' },
+    { label: 'Health',  s: 0.8, v: 0.2, r: 0.3, color: '#15803d' },
+    { label: 'Freedom', s: 0.2, v: 0.3, r: 0.7, color: '#7c3aed' },
+  ];
+
+  // Person-specific coordinate shifts so the same item lands in different places.
+  const personShift = {
+    Alice: { s: 0.00, v: 0.00, r: 0.00 },   // balanced-ish, leans Safety
+    Bob:   { s: -0.15, v: 0.20, r: -0.05 }, // leans Value
+    Charlie:{ s: 0.10, v: -0.10, r: 0.20 }, // leans Reward & Safety
+  };
+
+  function proj(s, v, r) {
+    // Isometric-ish projection: S down-left, V right, R up.
+    const cx = 60, cy = 85, scale = 40;
+    const x = cx + (v - s) * scale * 0.866 + (r - s) * scale * 0.2;
+    const y = cy - (s + v) * scale * 0.4 - r * scale * 0.7;
+    return { x, y };
+  }
+
+  function drawAxis(svgId, person) {
+    const svg = document.getElementById(svgId);
     const dark = root.classList.contains('dark');
-    const col = (k) => dark ? darkColors[k] : colors[k];
-    ['S','V','R'].forEach((k) => {
-      const svg = document.getElementById('bar' + k);
-      const v = { S: document.getElementById('valS').textContent, V: document.getElementById('valV').textContent, R: document.getElementById('valR').textContent }[k];
-      const h = v * 32;
-      svg.innerHTML = `
-        <rect x="24" y="${40 - h}" width="12" height="${h}" fill="${col(k)}"/>
-        <line x1="0" y1="40" x2="60" y2="40" stroke="${dark ? '#33302c' : '#d9d4cb'}" stroke-width="1"/>
-      `;
+    const edge = dark ? '#444' : '#999';
+    const txt = dark ? '#888' : '#666';
+    const cx = 60, cy = 85, scale = 40;
+
+    const O = proj(0,0,0);
+    const S = proj(1,0,0);
+    const V = proj(0,1,0);
+    const R = proj(0,0,1);
+
+    // draw axes
+    for (const [a, b, name, dx, dy] of [
+      [O, S, 'S', -8, 14],
+      [O, V, 'V', 8, 4],
+      [O, R, 'R', 0, -8],
+    ]) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+      line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+      line.setAttribute('stroke', edge); line.setAttribute('stroke-width', '1.4');
+      svg.appendChild(line);
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', b.x + dx); t.setAttribute('y', b.y + dy);
+      t.setAttribute('font-size', '10'); t.setAttribute('fill', txt);
+      t.setAttribute('text-anchor', 'middle'); t.textContent = name;
+      svg.appendChild(t);
+    }
+
+    // draw points
+    const shift = personShift[person];
+    items.forEach(item => {
+      const s = clamp(item.s + shift.s);
+      const v = clamp(item.v + shift.v);
+      const r = clamp(item.r + shift.r);
+      const pp = proj(s, v, r);
+      const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      circle.setAttribute('cx', pp.x); circle.setAttribute('cy', pp.y);
+      circle.setAttribute('r', 3); circle.setAttribute('fill', item.color);
+      svg.appendChild(circle);
+      const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+      label.setAttribute('x', pp.x); label.setAttribute('y', pp.y - 6);
+      label.setAttribute('font-size', '8'); label.setAttribute('fill', item.color);
+      label.setAttribute('text-anchor', 'middle'); label.textContent = item.label;
+      svg.appendChild(label);
     });
   }
 
+  function drawAllAxes() {
+    drawAxis('svgAlice', 'Alice');
+    drawAxis('svgBob', 'Bob');
+    drawAxis('svgCharlie', 'Charlie');
+  }
+
+  drawAllAxes();
   compute();
 });
 </script>
