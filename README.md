@@ -8,13 +8,11 @@ A conceptual dynamical framework modeling perception, emotion, and behavioral eq
 
 ### 1. Personal Reality ($\mathcal{W}_t$)
 
-A time-dependent weight matrix shaped by past experience and conditioning across multiple axes — people, objects, reputation, goals. Each axis carries its own weight:
+A time-dependent weight matrix shaped by past experience and conditioning across multiple dimensions:
 
 $$
 \mathcal{W}_{t+1} = \mathcal{W}_t + \eta \cdot \mathcal{L}\!\left(E_{\mathcal{W}_t}(x_t),\, y_t\right)
 $$
-
-This is why Safety ($S_t$), Value ($V_t$), and Reward ($R_t$) priors differ from person to person.
 
 ### 2. EIE Inference Engine
 
@@ -67,10 +65,9 @@ flowchart LR
 
 ## How to use the simulator
 
-1. Pick a **Personal Reality axis** — it sets the starting balance of Safety / Value / Reward.
-2. Move sliders for **Event impact on Value**, **Event impact on Reward**, **Expectation level**, and **Total energy**.
-3. Click **Step** to advance time one tick; watch the histogram and time series update.
-4. Click **Reset history** to clear the time series and start over.
+1. Move sliders for **Event impact on Value**, **Event impact on Reward**, **Expectation level**, and **Total energy**.
+2. Click **Step** to advance time one tick; watch the histogram and time series update.
+3. Click **Reset history** to clear the time series and start over.
 
 ## Deployment
 
