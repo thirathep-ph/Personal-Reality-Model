@@ -175,17 +175,17 @@
       <div class="axis-person-card" id="cardAlice">
         <h2>Alice</h2>
         <svg id="svgAlice" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality in Safety · Value · Reward space"></svg>
-        <p class="axis-caption">Each dot = one thing she values. Position shows how much it serves Safety · Value · Reward.</p>
+        <p class="axis-caption"><b>Safety-first.</b> She protects what matters — stability and security come before gain. Under a shock, withdrawal is her default.</p>
       </div>
       <div class="axis-person-card" id="cardBob">
         <h2>Bob</h2>
         <svg id="svgBob" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality in Safety · Value · Reward space"></svg>
-        <p class="axis-caption">Same things as Alice — but placed where Bob feels they belong.</p>
+        <p class="axis-caption"><b>Value-first.</b> He centres meaning and self-worth — what things mean to him matters more than reward or risk.</p>
       </div>
       <div class="axis-person-card" id="cardCharlie">
         <h2>Charlie</h2>
         <svg id="svgCharlie" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality in Safety · Value · Reward space"></svg>
-        <p class="axis-caption">Same things again — Charlie’s reality is different from both.</p>
+        <p class="axis-caption"><b>Reward-first.</b> She moves toward possibility and positive feedback — novelty and gain pull her forward.</p>
       </div>
     </div>
   </div>
@@ -316,11 +316,11 @@ document.addEventListener('DOMContentLoaded', () => {
     { label: 'Freedom', s: 0.2, v: 0.3, r: 0.7, color: '#7c3aed' },
   ];
 
-  // Person-specific shifts so the same item lands in different places.
+  // Person-specific shifts so the same item lands in clearly different places.
   const personShift = {
-    Alice:   { s: 0.00, v: 0.00, r: 0.00 },   // balanced, leans Safety
-    Bob:     { s: -0.20, v: 0.25, r: -0.10 }, // leans Value
-    Charlie: { s: 0.10, v: -0.15, r: 0.25 },  // leans Reward & Safety
+    Alice:   { s: 0.25, v: -0.10, r: -0.15 }, // Safety-first: items pulled down-left
+    Bob:     { s: -0.15, v: 0.30, r: -0.10 }, // Value-first: items pulled right
+    Charlie: { s: -0.05, v: -0.20, r: 0.35 }, // Reward-first: items pulled up
   };
 
   function proj(s, v, r) {
