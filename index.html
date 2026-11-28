@@ -263,7 +263,7 @@
     </div>
 
     <div class="chart-wrap">
-      <svg id="chart" viewBox="0 0 100 58" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward balance"></svg>
+      <svg id="chart" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward balance"></svg>
       <div class="status" id="status">At equilibrium. Safety · Value · Reward balanced.</div>
     </div>
   </div>
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     val.setAttribute('class','axis-value');
     lab.setAttribute('class','axis-label');
     lab.setAttribute('x', xPos[k]);
-    lab.setAttribute('y', 54);
+    lab.setAttribute('y', 68);
     lab.textContent = k;
     svg.appendChild(rect);
     svg.appendChild(val);
@@ -378,15 +378,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const I = (dV + dR) / 2;
     const dPhi = I - exp;
 
-    const barBottom = 46;
+    const barBottom = 58;
+    const maxBar = 44;
     ['S','V','R'].forEach((k) => {
       const { rect, val } = els[k];
       const v = { S, V, R }[k];
-      const h = v * 40;
+      const h = v * maxBar;
       rect.setAttribute('y', barBottom - h);
       rect.setAttribute('height', h);
       val.setAttribute('x', xPos[k]);
-      val.setAttribute('y', barBottom - h - 5);
+      val.setAttribute('y', barBottom - h - 6);
       val.textContent = v.toFixed(2);
     });
 
