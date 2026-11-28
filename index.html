@@ -96,12 +96,21 @@
   /* Three 3D axis panels */
   .axes-row { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
   @media (min-width: 640px) { .axes-row { gap: 20px; } }
-  .axis-panel { flex: 1; min-width: 180px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; background: var(--card); }
-  .axis-panel h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
-  #axisAlice h3 { color: var(--bar-s); }
-  #axisBob h3 { color: var(--bar-v); }
-  #axisCharlie h3 { color: var(--bar-r); }
-  .axis-caption { font-size: 0.8rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .axis-person-card {
+    flex: 1; min-width: 170px;
+    border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px;
+    text-align: center; background: var(--card);
+  }
+  .axis-person-card h2 {
+    margin: 0 0 10px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;
+  }
+  #cardAlice h2 { color: var(--bar-s); }
+  #cardBob h2 { color: var(--bar-v); }
+  #cardCharlie h2 { color: var(--bar-r); }
+  .axis-person-card svg { height: 150px; margin-bottom: 8px; display: block; margin-left: auto; margin-right: auto; }
+  .axis-caption {
+    font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0;
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -163,19 +172,19 @@
   <h2>Personal reality in embedding space</h2>
   <div class="card">
     <div class="axes-row">
-      <div class="axis-panel" id="axisAlice">
-        <h3>Alice</h3>
-        <svg id="svgAlice" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality vectors"></svg>
+      <div class="axis-person-card" id="cardAlice">
+        <h2>Alice</h2>
+        <svg id="svgAlice" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality in Safety · Value · Reward space"></svg>
         <p class="axis-caption">Each dot = one thing she values. Position shows how much it serves Safety · Value · Reward.</p>
       </div>
-      <div class="axis-panel" id="axisBob">
-        <h3>Bob</h3>
-        <svg id="svgBob" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality vectors"></svg>
+      <div class="axis-person-card" id="cardBob">
+        <h2>Bob</h2>
+        <svg id="svgBob" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality in Safety · Value · Reward space"></svg>
         <p class="axis-caption">Same things as Alice — but placed where Bob feels they belong.</p>
       </div>
-      <div class="axis-panel" id="axisCharlie">
-        <h3>Charlie</h3>
-        <svg id="svgCharlie" viewBox="0 0 120 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality vectors"></svg>
+      <div class="axis-person-card" id="cardCharlie">
+        <h2>Charlie</h2>
+        <svg id="svgCharlie" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality in Safety · Value · Reward space"></svg>
         <p class="axis-caption">Same things again — Charlie’s reality is different from both.</p>
       </div>
     </div>
@@ -307,52 +316,53 @@ document.addEventListener('DOMContentLoaded', () => {
     { label: 'Freedom', s: 0.2, v: 0.3, r: 0.7, color: '#7c3aed' },
   ];
 
-  // Person-specific coordinate shifts so the same item lands in different places.
+  // Person-specific shifts so the same item lands in different places.
   const personShift = {
-    Alice: { s: 0.00, v: 0.00, r: 0.00 },   // balanced-ish, leans Safety
-    Bob:   { s: -0.15, v: 0.20, r: -0.05 }, // leans Value
-    Charlie:{ s: 0.10, v: -0.10, r: 0.20 }, // leans Reward & Safety
+    Alice:   { s: 0.00, v: 0.00, r: 0.00 },   // balanced, leans Safety
+    Bob:     { s: -0.20, v: 0.25, r: -0.10 }, // leans Value
+    Charlie: { s: 0.10, v: -0.15, r: 0.25 },  // leans Reward & Safety
   };
 
   function proj(s, v, r) {
-    // Isometric-ish projection: S down-left, V right, R up.
-    const cx = 60, cy = 85, scale = 40;
-    const x = cx + (v - s) * scale * 0.866 + (r - s) * scale * 0.2;
-    const y = cy - (s + v) * scale * 0.4 - r * scale * 0.7;
+    // Isometric-ish: S down-left, V right, R up.
+    const cx = 70, cy = 105, scale = 42;
+    const x = cx + (v - s) * scale * 0.85 + (r - s) * scale * 0.15;
+    const y = cy - (s + v) * scale * 0.42 - r * scale * 0.72;
     return { x, y };
   }
 
   function drawAxis(svgId, person) {
     const svg = document.getElementById(svgId);
+    svg.innerHTML = '';
     const dark = root.classList.contains('dark');
     const edge = dark ? '#444' : '#999';
     const txt = dark ? '#888' : '#666';
-    const cx = 60, cy = 85, scale = 40;
+    const cx = 70, cy = 105, scale = 42;
 
     const O = proj(0,0,0);
     const S = proj(1,0,0);
     const V = proj(0,1,0);
     const R = proj(0,0,1);
 
-    // draw axes
+    // axes
     for (const [a, b, name, dx, dy] of [
-      [O, S, 'S', -8, 14],
-      [O, V, 'V', 8, 4],
-      [O, R, 'R', 0, -8],
+      [O, S, 'S', -10, 16],
+      [O, V, 'V', 10, 4],
+      [O, R, 'R', 0, -10],
     ]) {
       const line = document.createElementNS('http://www.w3.org/2000/svg','line');
       line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
       line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
-      line.setAttribute('stroke', edge); line.setAttribute('stroke-width', '1.4');
+      line.setAttribute('stroke', edge); line.setAttribute('stroke-width', '1.5');
       svg.appendChild(line);
       const t = document.createElementNS('http://www.w3.org/2000/svg','text');
       t.setAttribute('x', b.x + dx); t.setAttribute('y', b.y + dy);
-      t.setAttribute('font-size', '10'); t.setAttribute('fill', txt);
+      t.setAttribute('font-size', '11'); t.setAttribute('fill', txt);
       t.setAttribute('text-anchor', 'middle'); t.textContent = name;
       svg.appendChild(t);
     }
 
-    // draw points
+    // points with labels
     const shift = personShift[person];
     items.forEach(item => {
       const s = clamp(item.s + shift.s);
@@ -364,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
       circle.setAttribute('r', 3); circle.setAttribute('fill', item.color);
       svg.appendChild(circle);
       const label = document.createElementNS('http://www.w3.org/2000/svg','text');
-      label.setAttribute('x', pp.x); label.setAttribute('y', pp.y - 6);
+      label.setAttribute('x', pp.x); label.setAttribute('y', pp.y - 7);
       label.setAttribute('font-size', '8'); label.setAttribute('fill', item.color);
       label.setAttribute('text-anchor', 'middle'); label.textContent = item.label;
       svg.appendChild(label);
