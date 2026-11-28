@@ -102,7 +102,17 @@ Under the same event, Bob's encoder yields $I=(0.18,0.58,0.08)$ and shares $(0.7
 
 ### 3.3 Interactive realization
 
-The accompanying page renders the chain in five sequential panels: event impact, personal encoder readings for three individuals, interpretation against expectation, prediction error, and the softmax decision. Four presets — baseline, rejection shock, autonomy, and gain — illustrate the corresponding regimes. Three additional vector panels display the personal realities of the three individuals and may be rotated by dragging.
+The accompanying page renders the chain in five sequential panels: event impact, personal encoder readings for three individuals, interpretation against expectation, prediction error, and the softmax decision. Four presets — baseline, rejection shock, autonomy, and gain — illustrate the corresponding regimes.
+
+![Five-step visualization of the model under rejection shock](figure2.png)
+
+**Figure 2.** The five stages for Alice under rejection shock: event impact, personal encoder readings for Alice, Bob, and Charlie, interpretation against expectation, prediction error, and the softmax decision. Filled bars denote interpretation; hollow bars denote expectation.
+
+Three vector panels display the personal realities of the three individuals and may be rotated by dragging.
+
+![Personal reality vectors of Alice, Bob, and Charlie](figure3.png)
+
+**Figure 3.** Personal realities of Alice, Bob, and Charlie in the Safety · Value · Reward space. Each dot is a valued item (money, partner, work, health, freedom); position reflects the importance each person assigns to that item along the three axes.
 
 ## 4. Conclusion
 
