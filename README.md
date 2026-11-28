@@ -41,6 +41,8 @@ $$
 \mathcal{W}_{t+1}^{p}=\mathcal{W}_t^{p}+\eta\,\Delta\Phi_t^{p}.
 $$
 
+Here $\eta$ is how readily the person updates — a small $\eta$ means slow change, a large one means rapid change.
+
 Two people can value the same things by different amounts, which is why they start from different expectations.
 
 ### 2.2 Encoder, interpretation, and expectation
@@ -75,6 +77,8 @@ $$
 $$
 (S_t,V_t,R_t)=\mathrm{softmax}(z/\tau).
 $$
+
+Here $\kappa$ scales how strongly a prediction error moves the shares; $\tau$ controls how sharply one dimension dominates — a low $\tau$ gives a decisive response, a high one keeps the shares mixed.
 
 The action a person takes is the one that disturbs this balance the least:
 
