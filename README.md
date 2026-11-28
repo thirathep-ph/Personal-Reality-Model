@@ -80,6 +80,32 @@ The simulator walks through the chain in five steps:
 4. **Prediction error $\Delta\Phi_t$** — per-axis deviation; a loss to V/R raises the Safety logit.
 5. **Decision** — logits $z$ pass through softmax to become S · V · R shares.
 
+## Parameters
+
+| Symbol | Meaning |
+|--------|---------|
+| $w_i^{p}$ | How much person $p$ values item $i$ (personal importance) |
+| $\mathbf{z}_i^{p}=(s_i,v_i,r_i)$ | Where that item lands in the Safety · Value · Reward space |
+| $b^{p}$ | Encoder bias — how the person reads the same event |
+| $A_i$ | Item sensitivity to the event (which axis it responds on) |
+| $\delta(x_t)$ | Event impact on Value / Reward (negative = loss) |
+| $\kappa$ | Gain turning prediction error into logits (fixed at 1.2 here) |
+| $\tau$ | Softmax temperature — crisp vs mixed decision |
+
+## Worked example
+
+Alice under **Rejection shock** ($\delta_V=\delta_R=-0.3$), read from the simulator:
+
+| Stage | Value |
+|-------|-------|
+| Interpretation $I$ | $(0.58,\ 0.20,\ 0.11)$ |
+| Expectation $Exp$ | $(0.95,\ 1.02,\ 0.66)$ |
+| Prediction error $\Delta\Phi = I - Exp$ | $(-0.37,\ -0.82,\ -0.54)$ |
+| Logits $z$ ($\kappa=1.2$) | $(1.63,\ -0.98,\ -0.65)$ |
+| Shares after softmax ($\tau=1.2$) | $S=0.79,\ V=0.09,\ R=0.12$ |
+
+The drop in Value/Reward logits raises the Safety logit, so Safety takes the largest share — withdrawal, silence, or cutting ties. Bob under the same event gets $I=(0.18,0.58,0.08)$ and $S=0.74$: same event, different encoder and personal reality, different result. With $Exp\to0$, $\Delta\Phi=0$ and the shares return to $(0.33,0.33,0.33)$.
+
 ## Key Behavioral Insights
 
 1. **Defensive Escalation.** Negative prediction error lowers Value/Reward logits; Safety takes the larger share, producing withdrawal, silence, or cutting ties.

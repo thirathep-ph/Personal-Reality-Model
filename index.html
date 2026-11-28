@@ -335,6 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `${msg}\nI=(${I.s.toFixed(2)},${I.v.toFixed(2)},${I.r.toFixed(2)})  ` +
       `Exp=(${Exp.s.toFixed(2)},${Exp.v.toFixed(2)},${Exp.r.toFixed(2)})\n` +
       `ΔΦ=(${dPhi.s.toFixed(2)},${dPhi.v.toFixed(2)},${dPhi.r.toFixed(2)})  ` +
+      `z=(${zS.toFixed(2)},${zV.toFixed(2)},${zR.toFixed(2)})  ` +
       `S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)}`;
 
     drawEieChart(I,Exp);
@@ -393,12 +394,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const axis=dark?'#555':'#bbb', txt=dark?'#888':'#666';
     let html=`<line x1="4" y1="20" x2="96" y2="20" stroke="${axis}" stroke-width="1"/>`;
     ['s','v','r'].forEach((k,i)=>{
-      const x=20+i*30, v=dPhi[k], h=Math.min(16,Math.abs(v)*18);
+      const x=20+i*30, v=dPhi[k], h=Math.min(11,Math.abs(v)*12);
       const c=v<0?col('S'):col('R');
       const y=v<0?20:20-h;
       html+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${c}"/>`;
       html+=`<text x="${x}" y="${v<0?20+h+7:20-h-3}" font-size="7" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
-      html+=`<text x="${x}" y="39" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
+      html+=`<text x="${x}" y="15" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
     });
     vizDelta.innerHTML=html;
   }
