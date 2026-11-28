@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Misc
+*.log
+outputs/
+experiments/
+checkpoints/
