@@ -24,10 +24,10 @@ $$
 I_t^{p}=f_p(x_t;\,W^p,b^p)=\sum_i w_i^{p}\big(\mathbf{z}_i^{p}+b^p+A_i\,\delta(x_t)\big)
 $$
 
-Expectation comes from personal reality plus recorded history $h_t$:
+Expectation comes from personal reality itself:
 
 $$
-Exp_t^{p}=g(W^p,h_t)\quad(\text{vanishes as }Exp_t\to 0)
+Exp_t^{p}=g(W^p)\quad(\text{vanishes as }Exp_t\to 0)
 $$
 
 generating a three-vector emotional prediction error:
@@ -57,21 +57,17 @@ $$
 a_t=\arg\min_{a\in\mathcal{A}}\left|E_{\text{total}}(t)-\mathbf{w}_t^\top\big(\mathbf{z}_t+\Delta\mathbf{z}(a,\Delta\Phi_t)\big)\right|
 $$
 
-Recording an encounter drifts personal reality toward what was experienced: $h_t \leftarrow h_t + \eta\,\Delta\Phi_t$.
-
 ```mermaid
 flowchart LR
     x[Event x_t] --> E[Personal Encoder f_p]
     W[Personal Reality W^p] --> E
     E --> I[Interpretation I_t]
-    W --> Exp[Expectation g W^p h_t]
-    h[History h_t] --> Exp
+    W --> Exp[Expectation g W^p]
     I --> D[Prediction Error ΔΦ_t]
     Exp --> D
     D --> Z[Logits z_S z_V z_R]
     Z --> SVR[softmax → S V R shares]
     SVR --> a[Action a_t]
-    a -.->|record encounter| h
 ```
 
 ## Key Behavioral Insights

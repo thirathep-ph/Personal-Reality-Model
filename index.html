@@ -91,7 +91,7 @@
   <h2>The equations</h2>
   <div class="card">
     <div class="eq"><span class="katex">\(I_t^{p}=f_p(x_t;\,W^p,b^p)\)</span></div>
-    <div class="eq"><span class="katex">\(Exp_t^{p}=g(W^p,h_t)\)</span></div>
+    <div class="eq"><span class="katex">\(Exp_t^{p}=g(W^p)\)</span></div>
     <div class="eq"><span class="katex">\(\Delta\Phi_t^{p}=I_t^{p}-Exp_t^{p}\)</span></div>
     <div class="eq"><span class="katex">\((S_t,V_t,R_t)=\mathrm{softmax}\!\left(z/\tau\right)\)</span></div>
   </div>
@@ -130,14 +130,12 @@
         <button id="pRejection" data-tip="Rejection shock: Value and Reward drop.">Rejection shock</button>
         <button id="pAutonomy" data-tip="Expectation → 0; prediction error collapses.">Autonomy (Exp → 0)</button>
       </div>
-      <div class="presets">
-        <button id="btnEncounter" data-tip="Record this event into the person's history h_t — personal reality drifts toward what was experienced.">Record encounter</button>
-        <button id="btnReset" data-tip="Clear recorded history h_t for this person.">Reset history</button>
-      </div>
     </div>
     <div class="chart-wrap">
       <svg id="chart" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward shares"></svg>
       <div class="status" id="status">At equilibrium.</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:10px;">Interpretation vs Expectation</div>
+      <svg id="eieChart" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interpretation versus Expectation per S/V/R axis"></svg>
     </div>
   </div>
 
@@ -163,9 +161,8 @@
   </div>
 
   <div class="notes">
-    <p><b>EIE:</b> the encoder \(f_p\) is personal — two people read the same event differently. Expectation \(g(W^p,h_t)\) comes from personal reality plus recorded history, not from the event itself.</p>
+    <p><b>Encoder–Interpretation–Expectation:</b> the encoder \(f_p\) is personal — two people read the same event differently. Expectation \(g(W^p)\) comes from personal reality itself, not from the event.</p>
     <p><b>Prediction error:</b> \(\Delta\Phi = I - Exp\) is a three-vector; a loss to Value or Reward raises the Safety logit, so Safety takes a larger share — defensive withdrawal, silence, or cutting ties.</p>
-    <p><b>History:</b> Record encounter adds \(\eta\,\Delta\Phi\) to \(h_t\), so personal reality drifts toward what was experienced.</p>
     <p><b>Drag</b> any vector panel to rotate its space.</p>
   </div>
 </div>
@@ -206,7 +203,6 @@ document.addEventListener('DOMContentLoaded', () => {
     Bob:     { w: [0.2,0.2,0.4,0.1,0.1], b: { s: -0.10, v: 0.25, r: -0.10 } },
     Charlie: { w: [0.1,0.1,0.2,0.1,0.5], b: { s: -0.10, v: -0.10, r: 0.25 } },
   };
-  const history = { Alice: {s:0,v:0,r:0}, Bob: {s:0,v:0,r:0}, Charlie: {s:0,v:0,r:0} };
   const rotation = { Alice: 0, Bob: 0, Charlie: 0 };
   let current = 'Alice';
 
@@ -219,6 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         expV=document.getElementById('expVal'), tauV=document.getElementById('tauVal');
   const status=document.getElementById('status');
   const chart=document.getElementById('chart');
+  const eieChart=document.getElementById('eieChart');
   const colors={S:'#c0504d',V:'#4a6fa5',R:'#6a9a5f'};
   const darkColors={S:'#d47a76',V:'#7d9bbf',R:'#8fb085'};
   const col=(k)=>root.classList.contains('dark')?darkColors[k]:colors[k];
@@ -244,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- EIE ---------- */
   function eie(){
-    const p=persons[current], h=history[current];
+    const p=persons[current];
     const dv=+dvEl.value, dr=+drEl.value, expL=+expEl.value;
 
     // W^p: personal reality barycenter
@@ -259,12 +256,12 @@ document.addEventListener('DOMContentLoaded', () => {
       I.r += p.w[i]*(it.r + p.b.r + it.A.r*dr);
     });
 
-    // Expectation g(W,h): prior reality plus recorded history, scaled by expectation level.
+    // Expectation g(W): prior personal reality, scaled by expectation level.
     // At Exp -> 0, no expectation is formed, so prediction error vanishes.
     const scale = expL/0.33;
     const Exp = expL === 0
       ? { s:I.s, v:I.v, r:I.r }
-      : { s:(W.s+h.s)*scale, v:(W.v+h.v)*scale, r:(W.r+h.r)*scale };
+      : { s:W.s*scale, v:W.v*scale, r:W.r*scale };
 
     const dPhi={ s:I.s-Exp.s, v:I.v-Exp.v, r:I.r-Exp.r };
     return {W,I,Exp,dPhi};
@@ -292,13 +289,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let msg;
     if(S>0.55) msg='Defensive: Safety takes the largest share.';
-    else if(dPhi.v<-0.1||dPhi.r<-0.1) msg='Value/Reward suppressed — shares rebalancing toward Safety.';
+    else if(dPhi.v<-0.3||dPhi.r<-0.3) msg='Value/Reward suppressed — shares rebalancing toward Safety.';
     else msg='Equilibrium: S · V · R shares balanced.';
     status.textContent =
       `${msg}\nI=(${I.s.toFixed(2)},${I.v.toFixed(2)},${I.r.toFixed(2)})  ` +
       `Exp=(${Exp.s.toFixed(2)},${Exp.v.toFixed(2)},${Exp.r.toFixed(2)})\n` +
       `ΔΦ=(${dPhi.s.toFixed(2)},${dPhi.v.toFixed(2)},${dPhi.r.toFixed(2)})  ` +
       `S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)}`;
+
+    drawEieChart(I,Exp);
+  }
+
+  function drawEieChart(I,Exp){
+    const dark=root.classList.contains('dark');
+    const base=34, max=28, xp={s:20,v:50,r:80};
+    let html=`<line x1="4" y1="${base}" x2="96" y2="${base}" stroke="${dark?'#33302c':'#d9d4cb'}" stroke-width="1"/>`;
+    ['s','v','r'].forEach(k=>{
+      const hi=clamp(I[k])*max, he=clamp(Exp[k])*max;
+      const key=k.toUpperCase();
+      // Exp bar (hollow) and I bar (filled) side by side
+      html+=`<rect x="${xp[k]-8}" y="${base-he}" width="7" height="${he}" fill="none" stroke="${dark?'#888':'#999'}" stroke-width="1"/>`;
+      html+=`<rect x="${xp[k]+1}" y="${base-hi}" width="7" height="${hi}" fill="${col(key)}"/>`;
+      html+=`<text x="${xp[k]}" y="40" font-size="8" text-anchor="middle" fill="${dark?'#888':'#666'}">${key}</text>`;
+    });
+    eieChart.innerHTML=html;
   }
 
   /* ---------- Vector panels ---------- */
@@ -323,9 +337,11 @@ document.addEventListener('DOMContentLoaded', () => {
       t.setAttribute('x',b.x+dx);t.setAttribute('y',b.y+dy);t.setAttribute('font-size','11');
       t.setAttribute('fill',txt);t.setAttribute('text-anchor','middle');t.textContent=name;svg.appendChild(t);
     }
-    const h=history[person];
-    items.forEach(it=>{
-      const pp=proj(clamp(it.s+h.s),clamp(it.v+h.v),clamp(it.r+h.r),angle);
+    const p=persons[person];
+    items.forEach((it,i)=>{
+      // each item is pulled by this person's encoder bias, weighted by how much they value it
+      const g=0.5+p.w[i];
+      const pp=proj(clamp(it.s+p.b.s*g),clamp(it.v+p.b.v*g),clamp(it.r+p.b.r*g),angle);
       const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
       c.setAttribute('cx',pp.x);c.setAttribute('cy',pp.y);c.setAttribute('r',3);c.setAttribute('fill',it.color);svg.appendChild(c);
       const t=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -361,16 +377,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pBaseline').onclick=()=>preset(0,0,0.33);
   document.getElementById('pRejection').onclick=()=>preset(-0.3,-0.3,0.7);
   document.getElementById('pAutonomy').onclick=()=>preset(0,0,0);
-  document.getElementById('btnEncounter').onclick=()=>{
-    const {dPhi}=eie();
-    const h=history[current], eta=0.15;
-    h.s=clamp(h.s+eta*dPhi.s);h.v=clamp(h.v+eta*dPhi.v);h.r=clamp(h.r+eta*dPhi.r);
-    drawAllAxes();compute();
-  };
-  document.getElementById('btnReset').onclick=()=>{
-    history[current]={s:0,v:0,r:0};drawAllAxes();compute();
-  };
-
   chips();drawAllAxes();compute();
 });
 </script>
