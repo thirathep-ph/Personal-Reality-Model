@@ -53,11 +53,12 @@ When negative $\Delta \Phi_t$ drops $V_t$ and $R_t$, $S_t$ automatically spikes 
 flowchart LR
     x[Raw Event x_t] --> W[Personal Reality W_t & Encoder E_Wt]
     W --> I[Interpretation I_t]
-    Exp[Expectation Exp_t] --> D
-    I --> D[Emotional Delta ΔΦ_t]
+    Exp[Expectation Exp_t] --> D[Emotional Delta ΔΦ_t]
+    I --> D
     D --> S[SVR Conservation w_S·S + w_V·V + w_R·R = 1]
     S --> a[Action a_t]
-    a -. feedback .-> x
+    a -.->|feedback| W
+    a -.->|next round| x
 ```
 
 ## Key Behavioral Insights
