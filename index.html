@@ -99,7 +99,7 @@
   .axis-person-card {
     flex: 1; min-width: 170px;
     border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px;
-    text-align: center; background: var(--card);
+    text-align: center; background: var(--bg);
   }
   .axis-person-card h2 {
     margin: 0 0 10px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;
@@ -107,7 +107,7 @@
   #cardAlice h2 { color: var(--bar-s); }
   #cardBob h2 { color: var(--bar-v); }
   #cardCharlie h2 { color: var(--bar-r); }
-  .axis-person-card svg { height: 150px; margin-bottom: 8px; display: block; margin-left: auto; margin-right: auto; }
+  .axis-person-card svg { height: 150px; margin-bottom: 8px; display: block; margin-left: auto; margin-right: auto; border-radius: 6px; }
   .axis-caption {
     font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0;
   }
@@ -324,10 +324,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   function proj(s, v, r) {
-    // Isometric-ish: S down-left, V right, R up.
-    const cx = 70, cy = 105, scale = 42;
-    const x = cx + (v - s) * scale * 0.85 + (r - s) * scale * 0.15;
-    const y = cy - (s + v) * scale * 0.42 - r * scale * 0.72;
+    // R straight up, V straight right, S down-left 45° — matches the sketch.
+    const cx = 55, cy = 118, scale = 48;
+    const x = cx + v * scale - s * scale * 0.75;
+    const y = cy - r * scale + s * scale * 0.75;
     return { x, y };
   }
 
@@ -337,7 +337,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const dark = root.classList.contains('dark');
     const edge = dark ? '#444' : '#999';
     const txt = dark ? '#888' : '#666';
-    const cx = 70, cy = 105, scale = 42;
 
     const O = proj(0,0,0);
     const S = proj(1,0,0);
