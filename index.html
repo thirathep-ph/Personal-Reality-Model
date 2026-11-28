@@ -136,7 +136,13 @@
         <span data-tip="Softmax temperature. Low τ = crisp decision. High τ = mixed shares.">?</span>
       </label>
       <input type="range" id="tau" min="0.3" max="2.0" step="0.05" value="1.2">
+      <label>
+        Learning rate <span class="chip" id="etaVal">0.10</span> (η)
+        <span data-tip="How quickly personal reality updates from prediction error. Used by the Step button.">?</span>
+      </label>
+      <input type="range" id="eta" min="0" max="0.5" step="0.01" value="0.1">
       <div class="presets">
+        <button id="btnStep" data-tip="Apply W_{t+1} = W_t + η·ΔΦ_t to the selected person.">Step (update W)</button>
         <button id="pBaseline" class="active" data-tip="No shock.">Baseline</button>
         <button id="pRejection" data-tip="Rejection shock: Value and Reward drop.">Rejection shock</button>
         <button id="pAutonomy" data-tip="Expectation → 0; prediction error collapses.">Autonomy (Exp → 0)</button>
@@ -243,15 +249,18 @@ document.addEventListener('DOMContentLoaded', () => {
     Charlie: { w: [0.1,0.1,0.2,0.1,0.5], b: { s: -0.10, v: -0.10, r: 0.25 } },
   };
   const rotation = { Alice: 0, Bob: 0, Charlie: 0 };
+  const drift = { Alice: {s:0,v:0,r:0}, Bob: {s:0,v:0,r:0}, Charlie: {s:0,v:0,r:0} };
   let current = 'Alice';
 
   const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
 
   /* ---------- DOM ---------- */
   const dvEl=document.getElementById('dv'), drEl=document.getElementById('dr'),
-        expEl=document.getElementById('exp'), tauEl=document.getElementById('tau');
+        expEl=document.getElementById('exp'), tauEl=document.getElementById('tau'),
+        etaEl=document.getElementById('eta');
   const dvV=document.getElementById('dvVal'), drV=document.getElementById('drVal'),
-        expV=document.getElementById('expVal'), tauV=document.getElementById('tauVal');
+        expV=document.getElementById('expVal'), tauV=document.getElementById('tauVal'),
+        etaV=document.getElementById('etaVal');
   const status=document.getElementById('status');
   const chart=document.getElementById('chart');
   const vizEvent=document.getElementById('vizEvent'), vizEncoder=document.getElementById('vizEncoder'),
@@ -284,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drV.textContent=(+drEl.value).toFixed(2);
     expV.textContent=(+expEl.value).toFixed(2);
     tauV.textContent=(+tauEl.value).toFixed(2);
+    etaV.textContent=(+etaEl.value).toFixed(2);
   }
 
   /* ---------- EIE ---------- */
@@ -303,12 +313,12 @@ document.addEventListener('DOMContentLoaded', () => {
       I.r += p.w[i]*(it.r + p.b.r + it.A.r*dr);
     });
 
-    // Expectation g(W): prior personal reality, scaled by expectation level.
+    // Expectation g(W_t): prior personal reality plus accumulated drift, scaled.
     // At Exp -> 0, no expectation is formed, so prediction error vanishes.
-    const scale = expL/0.33;
+    const scale = expL/0.33, d=drift[person];
     const Exp = expL === 0
       ? { s:I.s, v:I.v, r:I.r }
-      : { s:W.s*scale, v:W.v*scale, r:W.r*scale };
+      : { s:(W.s+d.s)*scale, v:(W.v+d.v)*scale, r:(W.r+d.r)*scale };
 
     const dPhi={ s:I.s-Exp.s, v:I.v-Exp.v, r:I.r-Exp.r };
     return {W,I,Exp,dPhi};
@@ -465,11 +475,11 @@ document.addEventListener('DOMContentLoaded', () => {
       t.setAttribute('x',b.x+dx);t.setAttribute('y',b.y+dy);t.setAttribute('font-size','11');
       t.setAttribute('fill',txt);t.setAttribute('text-anchor','middle');t.textContent=name;svg.appendChild(t);
     }
-    const p=persons[person];
+    const p=persons[person], d=drift[person];
     items.forEach((it,i)=>{
-      // each item is pulled by this person's encoder bias, weighted by how much they value it
+      // item position = own coordinate + encoder bias + accumulated personal-reality drift
       const g=0.5+p.w[i];
-      const pp=proj(clamp(it.s+p.b.s*g),clamp(it.v+p.b.v*g),clamp(it.r+p.b.r*g),angle);
+      const pp=proj(clamp(it.s+p.b.s*g+d.s),clamp(it.v+p.b.v*g+d.v),clamp(it.r+p.b.r*g+d.r),angle);
       const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
       c.setAttribute('cx',pp.x);c.setAttribute('cy',pp.y);c.setAttribute('r',3);c.setAttribute('fill',it.color);svg.appendChild(c);
       const t=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -491,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- Events ---------- */
-  [dvEl,drEl,expEl,tauEl].forEach(el=>el.oninput=()=>{chips();compute();});
+  [dvEl,drEl,expEl,tauEl,etaEl].forEach(el=>el.oninput=()=>{chips();compute();});
   ['Alice','Bob','Charlie'].forEach(p=>{
     document.getElementById('person'+p).onclick=()=>{
       current=p;
@@ -506,6 +516,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pRejection').onclick=()=>preset(-0.3,-0.3,0.7);
   document.getElementById('pAutonomy').onclick=()=>preset(0,0,0);
   document.getElementById('pGain').onclick=()=>preset(0.3,0.3,0.1);
+  document.getElementById('btnStep').onclick=()=>{
+    const eta=+etaEl.value;
+    const {dPhi}=eieFor(current);
+    const d=drift[current];
+    d.s=clamp(d.s+eta*dPhi.s,-0.5,0.5);
+    d.v=clamp(d.v+eta*dPhi.v,-0.5,0.5);
+    d.r=clamp(d.r+eta*dPhi.r,-0.5,0.5);
+    drawAllAxes();compute();
+  };
   chips();drawAllAxes();compute();
 });
 </script>

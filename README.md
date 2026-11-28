@@ -38,7 +38,7 @@ $$
 Personal reality is not fixed. After an event it drifts toward what was experienced:
 
 $$
-\mathcal{W}_{t+1}^{p}=\mathcal{W}_t^{p}+\eta\,\Delta\Phi_t^{p}.
+\mathcal{W}_{t+1}^{p}=\mathcal{W}_t^{p}+\eta\ \Delta\Phi_t^{p}.
 $$
 
 Here $\eta$ is how readily the person updates — a small $\eta$ means slow change, a large one means rapid change.
@@ -50,7 +50,7 @@ Two people can value the same things by different amounts, which is why they sta
 The encoder is personal. It combines what a person values, their own bias $b^p$, and how sensitive each thing is to what happened:
 
 $$
-I_t^p=\sum_i w_i^p\big(\mathbf{z}_i^p+b^p+A_i\,\delta(x_t)\big).
+I_t^p=\sum_i w_i^p\big(\mathbf{z}_i^p+b^p+A_i\ \delta(x_t)\big).
 $$
 
 Expectation comes from what matters to the person:
