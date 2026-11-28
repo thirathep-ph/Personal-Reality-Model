@@ -70,6 +70,16 @@ flowchart LR
     SVR --> a[Action a_t]
 ```
 
+## Visual walkthrough
+
+The simulator walks through the chain in five steps:
+
+1. **Event $x_t$** — impact on Value and Reward (left = loss, right = gain).
+2. **Personal encoder $f_p$** — the same event produces different interpretations for Alice, Bob, and Charlie.
+3. **Interpretation vs Expectation** — filled bars are $I_t$, hollow bars are $Exp_t$.
+4. **Prediction error $\Delta\Phi_t$** — per-axis deviation; a loss to V/R raises the Safety logit.
+5. **Decision** — logits $z$ pass through softmax to become S · V · R shares.
+
 ## Key Behavioral Insights
 
 1. **Defensive Escalation.** Negative prediction error lowers Value/Reward logits; Safety takes the larger share, producing withdrawal, silence, or cutting ties.

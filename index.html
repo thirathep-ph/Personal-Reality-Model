@@ -59,6 +59,17 @@
   .status { margin-top: 8px; font-size: 0.88rem; color: var(--muted); min-height: 3em; white-space: pre-line; }
   .notes { margin-top: 28px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
+  .pipeline { display: grid; gap: 14px; }
+  @media (min-width: 640px) {
+    .pipeline { grid-template-columns: 1fr 1fr; }
+    .pipeline .step:last-child { grid-column: 1 / -1; }
+  }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--card); }
+  .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+  .step svg { height: 110px; margin: 0; }
+  .step p { font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; }
   .axes-row { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
   @media (min-width: 640px) { .axes-row { gap: 20px; } }
   .axis-person-card { flex: 1; min-width: 170px; border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px; text-align: center; background: var(--bg); }
@@ -134,8 +145,35 @@
     <div class="chart-wrap">
       <svg id="chart" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward shares"></svg>
       <div class="status" id="status">At equilibrium.</div>
-      <div style="font-size:0.78rem;color:var(--muted);margin-top:10px;">Interpretation vs Expectation</div>
-      <svg id="eieChart" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interpretation versus Expectation per S/V/R axis"></svg>
+    </div>
+  </div>
+
+  <h2>From event to action</h2>
+  <div class="pipeline">
+    <div class="step">
+      <div class="step-head"><span class="step-num">1</span><h3>Event x<sub>t</sub></h3></div>
+      <svg id="vizEvent" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Event impact on Value and Reward"></svg>
+      <p>Impact on Value and Reward. Left = loss, right = gain.</p>
+    </div>
+    <div class="step">
+      <div class="step-head"><span class="step-num">2</span><h3>Personal encoder f<sub>p</sub></h3></div>
+      <svg id="vizEncoder" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interpretation for Alice, Bob and Charlie"></svg>
+      <p>Same event, three different readings.</p>
+    </div>
+    <div class="step">
+      <div class="step-head"><span class="step-num">3</span><h3>Interpretation vs Expectation</h3></div>
+      <svg id="vizIE" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interpretation versus Expectation per axis"></svg>
+      <p>Filled = interpretation, hollow = expectation.</p>
+    </div>
+    <div class="step">
+      <div class="step-head"><span class="step-num">4</span><h3>Prediction error ΔΦ<sub>t</sub></h3></div>
+      <svg id="vizDelta" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Prediction error per axis"></svg>
+      <p>Up = surplus, down = loss.</p>
+    </div>
+    <div class="step">
+      <div class="step-head"><span class="step-num">5</span><h3>Decision: z → softmax</h3></div>
+      <svg id="vizDecision" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Logits and resulting shares"></svg>
+      <p>Logits above, resulting S · V · R shares below.</p>
     </div>
   </div>
 
@@ -215,7 +253,9 @@ document.addEventListener('DOMContentLoaded', () => {
         expV=document.getElementById('expVal'), tauV=document.getElementById('tauVal');
   const status=document.getElementById('status');
   const chart=document.getElementById('chart');
-  const eieChart=document.getElementById('eieChart');
+  const vizEvent=document.getElementById('vizEvent'), vizEncoder=document.getElementById('vizEncoder'),
+        vizIE=document.getElementById('vizIE'), vizDelta=document.getElementById('vizDelta'),
+        vizDecision=document.getElementById('vizDecision');
   const colors={S:'#c0504d',V:'#4a6fa5',R:'#6a9a5f'};
   const darkColors={S:'#d47a76',V:'#7d9bbf',R:'#8fb085'};
   const col=(k)=>root.classList.contains('dark')?darkColors[k]:colors[k];
@@ -240,8 +280,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- EIE ---------- */
-  function eie(){
-    const p=persons[current];
+  function eieFor(person){
+    const p=persons[person];
     const dv=+dvEl.value, dr=+drEl.value, expL=+expEl.value;
 
     // W^p: personal reality barycenter
@@ -268,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function compute(){
-    const {W,I,Exp,dPhi}=eie();
+    const {W,I,Exp,dPhi}=eieFor(current);
     const tau=+tauEl.value;
     const kappa=1.2;
     const zS = kappa*Math.max(0,-(dPhi.v+dPhi.r));
@@ -298,6 +338,10 @@ document.addEventListener('DOMContentLoaded', () => {
       `S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)}`;
 
     drawEieChart(I,Exp);
+    drawEvent(+dvEl.value,+drEl.value);
+    drawEncoder();
+    drawDelta(dPhi);
+    drawDecision({S:zS,V:zV,R:zR},S,V,R);
   }
 
   function drawEieChart(I,Exp){
@@ -307,12 +351,74 @@ document.addEventListener('DOMContentLoaded', () => {
     ['s','v','r'].forEach(k=>{
       const hi=clamp(I[k])*max, he=clamp(Exp[k])*max;
       const key=k.toUpperCase();
-      // Exp bar (hollow) and I bar (filled) side by side
       html+=`<rect x="${xp[k]-8}" y="${base-he}" width="7" height="${he}" fill="none" stroke="${dark?'#888':'#999'}" stroke-width="1"/>`;
       html+=`<rect x="${xp[k]+1}" y="${base-hi}" width="7" height="${hi}" fill="${col(key)}"/>`;
       html+=`<text x="${xp[k]}" y="40" font-size="8" text-anchor="middle" fill="${dark?'#888':'#666'}">${key}</text>`;
     });
-    eieChart.innerHTML=html;
+    vizIE.innerHTML=html;
+  }
+
+  function drawEvent(dv,dr){
+    const dark=root.classList.contains('dark');
+    const axis=dark?'#33302c':'#d9d4cb', txt=dark?'#888':'#666';
+    let html=`<line x1="50" y1="4" x2="50" y2="36" stroke="${axis}" stroke-width="1"/>`;
+    [{k:'V',v:dv,c:col('V'),y:14},{k:'R',v:dr,c:col('R'),y:28}].forEach(({k,v,c,y})=>{
+      const w=v*40;
+      html+=`<rect x="${w>=0?50:50+w}" y="${y-4}" width="${Math.abs(w)}" height="8" fill="${c}"/>`;
+      html+=`<text x="6" y="${y+3}" font-size="8" fill="${txt}">δ${k}</text>`;
+      html+=`<text x="${w>=0?Math.min(96,50+w+3):Math.max(4,50+w-3)}" y="${y-5}" font-size="7" fill="${c}" text-anchor="${w>=0?'start':'end'}">${v.toFixed(2)}</text>`;
+    });
+    vizEvent.innerHTML=html;
+  }
+
+  function drawEncoder(){
+    const dark=root.classList.contains('dark');
+    const axis=dark?'#33302c':'#d9d4cb', txt=dark?'#888':'#666';
+    const pc={Alice:col('S'),Bob:col('V'),Charlie:col('R')};
+    let html='';
+    ['Alice','Bob','Charlie'].forEach((p,ri)=>{
+      const {I}=eieFor(p);
+      const by=11+ri*10, base=by+7;
+      html+=`<text x="3" y="${by+3}" font-size="7" fill="${txt}">${p[0]}</text>`;
+      ['s','v','r'].forEach((k,ki)=>{
+        const h=clamp(I[k])*7;
+        html+=`<rect x="${18+ki*22}" y="${base-h}" width="5" height="${h}" fill="${pc[p]}"/>`;
+      });
+    });
+    vizEncoder.innerHTML=html;
+  }
+
+  function drawDelta(dPhi){
+    const dark=root.classList.contains('dark');
+    const axis=dark?'#555':'#bbb', txt=dark?'#888':'#666';
+    let html=`<line x1="4" y1="20" x2="96" y2="20" stroke="${axis}" stroke-width="1"/>`;
+    ['s','v','r'].forEach((k,i)=>{
+      const x=20+i*30, v=dPhi[k], h=Math.min(16,Math.abs(v)*18);
+      const c=v<0?col('S'):col('R');
+      const y=v<0?20:20-h;
+      html+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${c}"/>`;
+      html+=`<text x="${x}" y="${v<0?20+h+7:20-h-3}" font-size="7" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
+      html+=`<text x="${x}" y="39" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
+    });
+    vizDelta.innerHTML=html;
+  }
+
+  function drawDecision(z,S,V,R){
+    const dark=root.classList.contains('dark');
+    const axis=dark?'#33302c':'#d9d4cb', txt=dark?'#888':'#666';
+    const mx=Math.max(0.01,...Object.values(z).map(Math.abs));
+    let html='';
+    ['S','V','R'].forEach((k,i)=>{
+      const x=20+i*30, v=z[k];
+      const h=Math.min(12,Math.abs(v)/mx*12);
+      const y=v<0?12:12-h;
+      html+=`<text x="${x}" y="${v<0?12+h+7:12-h-2}" font-size="7" fill="${txt}" text-anchor="middle">z=${v.toFixed(2)}</text>`;
+      html+=`<rect x="${x-4}" y="${y}" width="8" height="${h}" fill="${col(k)}" opacity="${v<0?0.45:1}"/>`;
+      const sh={S,V,R}[k]*16;
+      html+=`<rect x="${x-4}" y="${34-sh}" width="8" height="${sh}" fill="${col(k)}"/>`;
+      html+=`<text x="${x}" y="39" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
+    });
+    vizDecision.innerHTML=html;
   }
 
   /* ---------- Vector panels ---------- */
