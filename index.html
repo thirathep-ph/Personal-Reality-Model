@@ -131,6 +131,7 @@
         <button id="pGain">Gain (Exp &lt; I)</button>
       </div>
       <button id="btnStep" class="step-btn">Step — update personal reality →</button>
+      <button id="btnReset" style="margin-top:6px;">Reset</button>
       <details class="fine">
         <summary>Fine-tune sliders</summary>
         <label>Event impact on Value <span class="chip" id="dvVal">-0.30</span> (δV)</label>
@@ -568,6 +569,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn=document.getElementById('btnStep');
     btn.classList.add('flash');
     setTimeout(()=>btn.classList.remove('flash'),250);
+  };
+  document.getElementById('btnReset').onclick=()=>{
+    drift[current]={s:0,v:0,r:0};
+    history.length=0;
+    drawAllAxes();compute();record();
   };
   chips();drawAllAxes();compute();record();
 });
