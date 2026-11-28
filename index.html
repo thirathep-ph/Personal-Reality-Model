@@ -3,77 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Personal Reality Model — SVR Equilibrium Simulator</title>
+<title>Personal Reality Model — EIE Simulator</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <style>
   :root {
-    --bg: #faf8f5;
-    --fg: #232221;
-    --muted: #6e6b66;
-    --line: #d9d4cb;
-    --card: #ffffff;
-    --accent: #4a6fa5;
-    --bar-s: #c0504d;
-    --bar-v: #4a6fa5;
-    --bar-r: #6a9a5f;
-    --tip-bg: #333;
-    --tip-fg: #fff;
+    --bg: #faf8f5; --fg: #232221; --muted: #6e6b66; --line: #d9d4cb;
+    --card: #ffffff; --accent: #4a6fa5;
+    --bar-s: #c0504d; --bar-v: #4a6fa5; --bar-r: #6a9a5f;
+    --tip-bg: #333; --tip-fg: #fff;
   }
   .dark {
-    --bg: #1a1816;
-    --fg: #eae7e2;
-    --muted: #9e9b94;
-    --line: #33302c;
-    --card: #252220;
-    --accent: #7d9bbf;
-    --bar-s: #d47a76;
-    --bar-v: #7d9bbf;
-    --bar-r: #8fb085;
-    --tip-bg: #faf8f5;
-    --tip-fg: #1a1816;
+    --bg: #1a1816; --fg: #eae7e2; --muted: #9e9b94; --line: #33302c;
+    --card: #252220; --accent: #7d9bbf;
+    --bar-s: #d47a76; --bar-v: #7d9bbf; --bar-r: #8fb085;
+    --tip-bg: #faf8f5; --tip-fg: #1a1816;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  body {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    background: var(--bg);
-    color: var(--fg);
-    line-height: 1.6;
-    margin: 0;
-    padding: 0;
-  }
-  .wrap {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 48px 20px 100px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 32px;
-    flex-wrap: wrap;
-  }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; margin: 0; padding: 0; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 20px 100px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
   h1 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
-  .dek { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; max-width: 420px; }
+  .dek { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; max-width: 440px; }
   .theme-toggle { background: none; border: 1px solid var(--line); color: var(--fg); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
   .theme-toggle:hover { border-color: var(--muted); }
-  .intro { font-size: 0.95rem; color: var(--muted); margin-bottom: 40px; border-left: 3px solid var(--line); padding-left: 14px; }
-  h2 { font-size: 1.05rem; margin: 34px 0 12px; color: var(--fg); font-weight: 600; }
-  .eq { margin: 14px 0; text-align: center; }
-  .eq .katex { font-size: 1.1em; }
-  .card { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 22px; margin-bottom: 26px; }
-  .sim-grid { display: grid; gap: 20px; }
-  @media (min-width: 640px) { .sim-grid { grid-template-columns: 1fr 1fr; } }
+  .intro { font-size: 0.95rem; color: var(--muted); margin-bottom: 36px; border-left: 3px solid var(--line); padding-left: 14px; }
+  h2 { font-size: 1.05rem; margin: 30px 0 12px; color: var(--fg); font-weight: 600; }
+  .eq { margin: 12px 0; text-align: center; }
+  .eq .katex { font-size: 1.05em; }
+  .card { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 24px; }
   label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
-  .value-chip { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--fg); }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .presets, .people { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   button { border: 1px solid var(--line); background: var(--card); color: var(--fg); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
   button:hover { background: #f5f3ee; }
   .dark button:hover { background: #2e2b28; }
   button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  /* hover tooltip */
   [data-tip] { position: relative; cursor: help; text-decoration: underline dotted; text-decoration-color: var(--line); }
   [data-tip]:hover::after {
     content: attr(data-tip); position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
@@ -86,31 +51,23 @@
     border-width: 5px 5px 0; border-style: solid; border-color: var(--tip-bg) transparent transparent transparent;
     pointer-events: none; z-index: 11;
   }
+  .sim-grid { display: grid; gap: 20px; }
+  @media (min-width: 640px) { .sim-grid { grid-template-columns: 1fr 1fr; } }
   svg { width: 100%; height: 150px; display: block; margin-top: 10px; }
-  .bar { transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom; }
   .axis-label { font-size: 0.75rem; fill: var(--muted); text-anchor: middle; }
   .axis-value { font-size: 0.7rem; fill: var(--fg); font-weight: 600; text-anchor: middle; }
-  .status { margin-top: 10px; font-size: 0.9rem; color: var(--muted); min-height: 1.5em; }
-  .notes { margin-top: 34px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+  .status { margin-top: 8px; font-size: 0.88rem; color: var(--muted); min-height: 3em; white-space: pre-line; }
+  .notes { margin-top: 28px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
-  /* Three 3D axis panels */
   .axes-row { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
   @media (min-width: 640px) { .axes-row { gap: 20px; } }
-  .axis-person-card {
-    flex: 1; min-width: 170px;
-    border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px;
-    text-align: center; background: var(--bg);
-  }
-  .axis-person-card h2 {
-    margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;
-  }
-  #cardAlice h2 { color: var(--bar-s); }
-  #cardBob h2 { color: var(--bar-v); }
-  #cardCharlie h2 { color: var(--bar-r); }
-  .axis-person-card svg { height: 150px; margin-bottom: 8px; display: block; margin-left: auto; margin-right: auto; border-radius: 6px; }
-  .axis-caption {
-    font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0;
-  }
+  .axis-person-card { flex: 1; min-width: 170px; border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px 12px; text-align: center; background: var(--bg); }
+  .axis-person-card h3 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 700; }
+  #cardAlice h3 { color: var(--bar-s); }
+  #cardBob h3 { color: var(--bar-v); }
+  #cardCharlie h3 { color: var(--bar-r); }
+  .axis-person-card svg { height: 150px; margin-bottom: 8px; display: block; margin-left: auto; margin-right: auto; }
+  .axis-caption { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 0; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -126,52 +83,61 @@
   </header>
 
   <div class="intro">
-    This is a toy model — not self-help advice. Personal reality is the value and importance a person assigns to things
-    across multiple dimensions — people, objects, reputation, goals, and more. Each thing lands somewhere on the
-    Safety · Value · Reward axes according to what it gives you. Because each person places them differently, the same
-    event shifts S · V · R into a different balance for everyone.
+    A toy model — not self-help advice. Each person has a different personal reality (what things are worth) and a different
+    encoder (how an event is read). Those produce an interpretation; comparison with expectation yields a prediction error
+    that competes into Safety · Value · Reward shares.
   </div>
 
   <h2>The equations</h2>
   <div class="card">
-    <div class="eq"><span class="katex">\(I_t = E_{\mathcal{W}_t}(x_t)\)</span></div>
-    <div class="eq"><span class="katex">\(\Delta\Phi_t = I_t - Exp_t(\mathcal{W}_t)\)</span></div>
-    <div class="eq"><span class="katex">\((S_t, V_t, R_t) = \mathrm{softmax}\!\left(z_S, z_V, z_R\right)\)</span></div>
-    <div class="eq"><span class="katex">\(a_t = \arg\min_{a \in \mathcal{A}} \left| 1 - \mathbf{w}_t^\top (\mathbf{z}_t + \Delta\mathbf{z}(a,\Delta\Phi_t)) \right|\)</span></div>
+    <div class="eq"><span class="katex">\(I_t^{p}=f_p(x_t;\,W^p,b^p)\)</span></div>
+    <div class="eq"><span class="katex">\(Exp_t^{p}=g(W^p,h_t)\)</span></div>
+    <div class="eq"><span class="katex">\(\Delta\Phi_t^{p}=I_t^{p}-Exp_t^{p}\)</span></div>
+    <div class="eq"><span class="katex">\((S_t,V_t,R_t)=\mathrm{softmax}\!\left(z/\tau\right)\)</span></div>
   </div>
 
   <h2>Thought experiment</h2>
   <div class="card sim-grid">
     <div class="controls">
+      <label>Person <span data-tip="Different personal reality weights, encoder bias, and history — same event, different result.">?</span></label>
+      <div class="people">
+        <button id="personAlice" class="active">Alice</button>
+        <button id="personBob">Bob</button>
+        <button id="personCharlie">Charlie</button>
+      </div>
       <label>
-        Event Impact on Value <span class="value-chip" id="dvVal">0.00</span> (ΔV)
-        <span data-tip="How much the event changes perceived Value. Negative means a loss — e.g. rejection, criticism, failure.">?</span>
+        Event impact on Value <span class="chip" id="dvVal">0.00</span> (δV)
+        <span data-tip="How much the event changes perceived Value. Negative means a loss — rejection, criticism, failure.">?</span>
       </label>
       <input type="range" id="dv" min="-0.6" max="0.6" step="0.05" value="0">
       <label>
-        Event Impact on Reward <span class="value-chip" id="drVal">0.00</span> (ΔR)
-        <span data-tip="How much the event changes perceived Reward. Negative means the event feels unrewarding or punishing.">?</span>
+        Event impact on Reward <span class="chip" id="drVal">0.00</span> (δR)
+        <span data-tip="How much the event changes perceived Reward. Negative means unrewarding or punishing.">?</span>
       </label>
       <input type="range" id="dr" min="-0.6" max="0.6" step="0.05" value="0">
       <label>
-        Expectation Level <span class="value-chip" id="expVal">0.33</span> (Expₜ)
-        <span data-tip="What you expected before the event. High expectation + bad outcome = larger emotional delta.">?</span>
+        Expectation level <span class="chip" id="expVal">0.33</span> (Expₜ)
+        <span data-tip="Strength of prior expectation. At 0, expectation vanishes — prediction error collapses.">?</span>
       </label>
       <input type="range" id="exp" min="0" max="1" step="0.05" value="0.33">
       <label>
-        Decision sharpness <span class="value-chip" id="tauVal">1.20</span> (τ)
-        <span data-tip="Temperature of the softmax decision head. Low τ = one dimension dominates (crisp decision). High τ = shares stay mixed (hesitant).">?</span>
+        Decision sharpness <span class="chip" id="tauVal">1.20</span> (τ)
+        <span data-tip="Softmax temperature. Low τ = crisp decision. High τ = mixed shares.">?</span>
       </label>
       <input type="range" id="tau" min="0.3" max="2.0" step="0.05" value="1.2">
       <div class="presets">
-        <button id="pBaseline" class="active" data-tip="No shock. Value, Reward, Safety stay near their priors (≈⅓ each).">Baseline Equilibrium</button>
-        <button id="pRejection" data-tip="Rejection shock: Value and Reward drop, so Safety takes the larger share. This is defensive withdrawal or silence.">Unmet Expectation / Rejection Shock</button>
-        <button id="pAutonomy" data-tip="Emotional autonomy: expectation → 0, so prediction error collapses regardless of what happens. Behavior stops reacting to others' updates.">Emotional Autonomy (Expₜ → 0)</button>
+        <button id="pBaseline" class="active" data-tip="No shock.">Baseline</button>
+        <button id="pRejection" data-tip="Rejection shock: Value and Reward drop.">Rejection shock</button>
+        <button id="pAutonomy" data-tip="Expectation → 0; prediction error collapses.">Autonomy (Exp → 0)</button>
+      </div>
+      <div class="presets">
+        <button id="btnEncounter" data-tip="Record this event into the person's history h_t — personal reality drifts toward what was experienced.">Record encounter</button>
+        <button id="btnReset" data-tip="Clear recorded history h_t for this person.">Reset history</button>
       </div>
     </div>
     <div class="chart-wrap">
-      <svg id="chart" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward balance"></svg>
-      <div class="status" id="status">At equilibrium. Safety · Value · Reward balanced.</div>
+      <svg id="chart" viewBox="0 0 100 72" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward shares"></svg>
+      <div class="status" id="status">At equilibrium.</div>
     </div>
   </div>
 
@@ -179,28 +145,28 @@
   <div class="card">
     <div class="axes-row">
       <div class="axis-person-card" id="cardAlice">
-        <h2>Alice</h2>
-        <svg id="svgAlice" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality in Safety · Value · Reward space"></svg>
-        <p class="axis-caption"><b>Safety-first.</b> She protects what matters — stability and security come before gain. Under a shock, withdrawal is her default.</p>
+        <h3>Alice</h3>
+        <svg id="svgAlice" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice's personal reality"></svg>
+        <p class="axis-caption"><b>Safety-first.</b> Stability before gain; reads shocks as threat.</p>
       </div>
       <div class="axis-person-card" id="cardBob">
-        <h2>Bob</h2>
-        <svg id="svgBob" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality in Safety · Value · Reward space"></svg>
-        <p class="axis-caption"><b>Value-first.</b> He centres meaning and self-worth — what things mean to him matters more than reward or risk.</p>
+        <h3>Bob</h3>
+        <svg id="svgBob" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bob's personal reality"></svg>
+        <p class="axis-caption"><b>Value-first.</b> Meaning and self-worth anchor him.</p>
       </div>
       <div class="axis-person-card" id="cardCharlie">
-        <h2>Charlie</h2>
-        <svg id="svgCharlie" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality in Safety · Value · Reward space"></svg>
-        <p class="axis-caption"><b>Reward-first.</b> She moves toward possibility and positive feedback — novelty and gain pull her forward.</p>
+        <h3>Charlie</h3>
+        <svg id="svgCharlie" viewBox="0 0 140 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Charlie's personal reality"></svg>
+        <p class="axis-caption"><b>Reward-first.</b> Moves toward possibility and feedback.</p>
       </div>
     </div>
   </div>
 
   <div class="notes">
-    <p><b>How to read it:</b> when ΔΦₜ &lt; 0 lowers the logits of Value and Reward, Safety takes a larger share of the total — the model’s version of defensive withdrawal, silence, or cutting ties.</p>
-    <p><b>Emotional autonomy</b> (Expₜ → 0) means prediction error disappears even if the event is bad; behavior is no longer reactive to someone else’s outdated model of you.</p>
-    <p><b>Why people differ:</b> Alice, Bob, and Charlie annotate the same items (money, partner, work, health, freedom) but place them at different coordinates in the Safety · Value · Reward space. That is why the same event moves them into different balances.</p>
-    <p><b>Drag</b> any panel to rotate its space and see the vectors from another angle.</p>
+    <p><b>EIE:</b> the encoder \(f_p\) is personal — two people read the same event differently. Expectation \(g(W^p,h_t)\) comes from personal reality plus recorded history, not from the event itself.</p>
+    <p><b>Prediction error:</b> \(\Delta\Phi = I - Exp\) is a three-vector; a loss to Value or Reward raises the Safety logit, so Safety takes a larger share — defensive withdrawal, silence, or cutting ties.</p>
+    <p><b>History:</b> Record encounter adds \(\eta\,\Delta\Phi\) to \(h_t\), so personal reality drifts toward what was experienced.</p>
+    <p><b>Drag</b> any vector panel to rotate its space.</p>
   </div>
 </div>
 
@@ -223,220 +189,189 @@ document.addEventListener('DOMContentLoaded', () => {
     const isDark = root.classList.toggle('dark');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     tg.textContent = isDark ? 'Light mode' : 'Dark mode';
-    drawAllAxes();
+    drawAllAxes(); compute();
   };
 
-  const dvEl = document.getElementById('dv');
-  const drEl = document.getElementById('dr');
-  const expEl = document.getElementById('exp');
-  const tauEl = document.getElementById('tau');
-  const dvV = document.getElementById('dvVal');
-  const drV = document.getElementById('drVal');
-  const expV = document.getElementById('expVal');
-  const tauV = document.getElementById('tauVal');
-  const status = document.getElementById('status');
-  const svg = document.getElementById('chart');
+  /* ---------- Personal reality: items, importance, encoder bias, history ---------- */
+  const items = [
+    { label: 'Money',   s: 0.1, v: 0.7, r: 0.2, color: '#b45309', A: { s: 0, v: 1, r: 0.2 } },
+    { label: 'Partner', s: 0.5, v: 0.6, r: 0.2, color: '#be185d', A: { s: 0.5, v: 1, r: 0 } },
+    { label: 'Work',    s: 0.3, v: 0.5, r: 0.4, color: '#1d4ed8', A: { s: 0, v: 0.5, r: 1 } },
+    { label: 'Health',  s: 0.8, v: 0.2, r: 0.3, color: '#15803d', A: { s: 1, v: 0, r: 0 } },
+    { label: 'Freedom', s: 0.2, v: 0.3, r: 0.7, color: '#7c3aed', A: { s: 0, v: 0, r: 1 } },
+  ];
 
-  const WS = 1/3, WV = 1/3, WR = 1/3;
-  const xPos = { S: 20, V: 50, R: 80 };
-  const colors = { S: '#c0504d', V: '#4a6fa5', R: '#6a9a5f' };
-  const darkColors = { S: '#d47a76', V: '#7d9bbf', R: '#8fb085' };
+  const persons = {
+    Alice:   { w: [0.1,0.4,0.2,0.2,0.1], b: { s: 0.25, v: -0.10, r: -0.10 } },
+    Bob:     { w: [0.2,0.2,0.4,0.1,0.1], b: { s: -0.10, v: 0.25, r: -0.10 } },
+    Charlie: { w: [0.1,0.1,0.2,0.1,0.5], b: { s: -0.10, v: -0.10, r: 0.25 } },
+  };
+  const history = { Alice: {s:0,v:0,r:0}, Bob: {s:0,v:0,r:0}, Charlie: {s:0,v:0,r:0} };
+  const rotation = { Alice: 0, Bob: 0, Charlie: 0 };
+  let current = 'Alice';
 
-  const els = {};
-  ['S','V','R'].forEach((k) => {
-    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
-    const val = document.createElementNS('http://www.w3.org/2000/svg','text');
-    const lab = document.createElementNS('http://www.w3.org/2000/svg','text');
-    rect.setAttribute('class','bar'); rect.setAttribute('fill', colors[k]); rect.setAttribute('x', xPos[k]-9); rect.setAttribute('width', 18);
+  const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+
+  /* ---------- DOM ---------- */
+  const dvEl=document.getElementById('dv'), drEl=document.getElementById('dr'),
+        expEl=document.getElementById('exp'), tauEl=document.getElementById('tau');
+  const dvV=document.getElementById('dvVal'), drV=document.getElementById('drVal'),
+        expV=document.getElementById('expVal'), tauV=document.getElementById('tauVal');
+  const status=document.getElementById('status');
+  const chart=document.getElementById('chart');
+  const colors={S:'#c0504d',V:'#4a6fa5',R:'#6a9a5f'};
+  const darkColors={S:'#d47a76',V:'#7d9bbf',R:'#8fb085'};
+  const col=(k)=>root.classList.contains('dark')?darkColors[k]:colors[k];
+  const xPos={S:20,V:50,R:80};
+  const els={};
+  ['S','V','R'].forEach(k=>{
+    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    const val=document.createElementNS('http://www.w3.org/2000/svg','text');
+    const lab=document.createElementNS('http://www.w3.org/2000/svg','text');
+    rect.setAttribute('class','bar'); rect.setAttribute('fill',colors[k]); rect.setAttribute('x',xPos[k]-9); rect.setAttribute('width',18);
     val.setAttribute('class','axis-value');
-    lab.setAttribute('class','axis-label'); lab.setAttribute('x', xPos[k]); lab.setAttribute('y', 68); lab.textContent = k;
-    svg.appendChild(rect); svg.appendChild(val); svg.appendChild(lab);
-    els[k] = { rect, val };
+    lab.setAttribute('class','axis-label'); lab.setAttribute('x',xPos[k]); lab.setAttribute('y',68); lab.textContent=k;
+    chart.appendChild(rect); chart.appendChild(val); chart.appendChild(lab);
+    els[k]={rect,val};
   });
 
-  const presets = {
-    Baseline: { dv: 0, dr: 0, exp: 0.33 },
-    Rejection: { dv: -0.3, dr: -0.3, exp: 0.7 },
-    Autonomy: { dv: 0, dr: 0, exp: 0 },
-  };
-
-  function setButtons(activeId) {
-    document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
-    if (activeId) { const b = document.getElementById('p' + activeId); if (b) b.classList.add('active'); }
+  function chips(){
+    dvV.textContent=(+dvEl.value).toFixed(2);
+    drV.textContent=(+drEl.value).toFixed(2);
+    expV.textContent=(+expEl.value).toFixed(2);
+    tauV.textContent=(+tauEl.value).toFixed(2);
   }
 
-  function apply(p) {
-    dvEl.value = p.dv; drEl.value = p.dr; expEl.value = p.exp;
-    dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
-    tauV.textContent = (+tauEl.value).toFixed(2);
-    compute();
+  /* ---------- EIE ---------- */
+  function eie(){
+    const p=persons[current], h=history[current];
+    const dv=+dvEl.value, dr=+drEl.value, expL=+expEl.value;
+
+    // W^p: personal reality barycenter
+    const W={s:0,v:0,r:0};
+    items.forEach((it,i)=>{ W.s+=p.w[i]*it.s; W.v+=p.w[i]*it.v; W.r+=p.w[i]*it.r; });
+
+    // Encoder f_p(x): personal bias b^p + event sensitivity A_i
+    const I={s:0,v:0,r:0};
+    items.forEach((it,i)=>{
+      I.s += p.w[i]*(it.s + p.b.s + it.A.s*dv);
+      I.v += p.w[i]*(it.v + p.b.v + it.A.v*dv);
+      I.r += p.w[i]*(it.r + p.b.r + it.A.r*dr);
+    });
+
+    // Expectation g(W,h): prior reality plus recorded history, scaled by expectation level.
+    // At Exp -> 0, no expectation is formed, so prediction error vanishes.
+    const scale = expL/0.33;
+    const Exp = expL === 0
+      ? { s:I.s, v:I.v, r:I.r }
+      : { s:(W.s+h.s)*scale, v:(W.v+h.v)*scale, r:(W.r+h.r)*scale };
+
+    const dPhi={ s:I.s-Exp.s, v:I.v-Exp.v, r:I.r-Exp.r };
+    return {W,I,Exp,dPhi};
   }
 
-  document.getElementById('pBaseline').onclick = () => { apply(presets.Baseline); setButtons('Baseline'); };
-  document.getElementById('pRejection').onclick = () => { apply(presets.Rejection); setButtons('Rejection'); };
-  document.getElementById('pAutonomy').onclick = () => { apply(presets.Autonomy); setButtons('Autonomy'); };
+  function compute(){
+    const {W,I,Exp,dPhi}=eie();
+    const tau=+tauEl.value;
+    const kappa=1.2;
+    const zS = kappa*Math.max(0,-(dPhi.v+dPhi.r));
+    const zV = kappa*dPhi.v;
+    const zR = kappa*dPhi.r;
+    const m=Math.max(zS,zV,zR);
+    const eS=Math.exp((zS-m)/tau), eV=Math.exp((zV-m)/tau), eR=Math.exp((zR-m)/tau);
+    const sum=eS+eV+eR;
+    const S=eS/sum, V=eV/sum, R=eR/sum;
 
-  [dvEl, drEl, expEl, tauEl].forEach(el => el.oninput = () => {
-    dvV.textContent = (+dvEl.value).toFixed(2);
-    drV.textContent = (+drEl.value).toFixed(2);
-    expV.textContent = (+expEl.value).toFixed(2);
-    tauV.textContent = (+tauEl.value).toFixed(2);
-    setButtons(null); compute();
-  });
-
-  function clamp(v, a = 0, b = 1) { return Math.min(b, Math.max(a, v)); }
-
-  function compute() {
-    const dV = +dvEl.value;
-    const dR = +drEl.value;
-    const exp = +expEl.value;
-    const ETotal = 1; // displayed scale; magnitudes are shares of the total pool
-
-    // logits: a loss to Value or Reward raises Safety by competition
-    const zV = dV * 3;
-    const zR = dR * 3;
-    const zS = 0.6 * (Math.max(0, -zV) + Math.max(0, -zR));
-    const tau = +tauEl.value;
-    const m = Math.max(zS, zV, zR);
-    const eS = Math.exp((zS - m) / tau);
-    const eV = Math.exp((zV - m) / tau);
-    const eR = Math.exp((zR - m) / tau);
-    const sum = eS + eV + eR;
-    const S = eS / sum;
-    const V = eV / sum;
-    const R = eR / sum;
-
-    const I = (dV + dR) / 2;
-    const dPhi = I - exp;
-
-    const barBottom = 58;
-    const maxBar = 44;
-    ['S','V','R'].forEach((k) => {
-      const { rect, val } = els[k];
-      const v = { S, V, R }[k];
-      const h = v * maxBar;
-      rect.setAttribute('y', barBottom - h); rect.setAttribute('height', h);
-      val.setAttribute('x', xPos[k]); val.setAttribute('y', barBottom - h - 6); val.textContent = v.toFixed(2);
+    const barBottom=58, maxBar=44;
+    ['S','V','R'].forEach(k=>{
+      const {rect,val}=els[k];
+      const v={S,V,R}[k], h=v*maxBar;
+      rect.setAttribute('y',barBottom-h); rect.setAttribute('height',h);
+      val.setAttribute('x',xPos[k]); val.setAttribute('y',barBottom-h-6); val.textContent=v.toFixed(2);
     });
 
     let msg;
-    if (S > 0.55) {
-      msg = 'Defensive state: Safety takes the largest share — withdrawal, silence, or cutting ties.';
-    } else if (zV < -0.1 || zR < -0.1) {
-      msg = 'Value or Reward logit suppressed — shares rebalancing toward Safety.';
-    } else {
-      msg = 'Equilibrium: S · V · R shares are balanced.';
-    }
-    status.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
+    if(S>0.55) msg='Defensive: Safety takes the largest share.';
+    else if(dPhi.v<-0.1||dPhi.r<-0.1) msg='Value/Reward suppressed — shares rebalancing toward Safety.';
+    else msg='Equilibrium: S · V · R shares balanced.';
+    status.textContent =
+      `${msg}\nI=(${I.s.toFixed(2)},${I.v.toFixed(2)},${I.r.toFixed(2)})  ` +
+      `Exp=(${Exp.s.toFixed(2)},${Exp.v.toFixed(2)},${Exp.r.toFixed(2)})\n` +
+      `ΔΦ=(${dPhi.s.toFixed(2)},${dPhi.v.toFixed(2)},${dPhi.r.toFixed(2)})  ` +
+      `S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)}`;
   }
 
-  /* ---------- 3D embedding space (three panels) ---------- */
-  const items = [
-    { label: 'Money',   s: 0.1, v: 0.7, r: 0.2, color: '#b45309' },
-    { label: 'Partner', s: 0.5, v: 0.6, r: 0.2, color: '#be185d' },
-    { label: 'Work',    s: 0.3, v: 0.5, r: 0.4, color: '#1d4ed8' },
-    { label: 'Health',  s: 0.8, v: 0.2, r: 0.3, color: '#15803d' },
-    { label: 'Freedom', s: 0.2, v: 0.3, r: 0.7, color: '#7c3aed' },
-  ];
+  /* ---------- Vector panels ---------- */
+  function proj(s,v,r,angle=0){
+    const c=Math.cos(angle), n=Math.sin(angle);
+    const vr=v*c-s*n, sr=v*n+s*c;
+    const cx=55,cy=118,scale=48;
+    return { x:cx+vr*scale-sr*scale*0.75, y:cy-r*scale+sr*scale*0.75 };
+  }
+  function drawAxis(svgId,person){
+    const svg=document.getElementById(svgId);
+    svg.innerHTML='';
+    const dark=root.classList.contains('dark');
+    const edge=dark?'#444':'#999', txt=dark?'#888':'#666';
+    const angle=rotation[person];
+    const O=proj(0,0,0,angle), S=proj(1,0,0,angle), V=proj(0,1,0,angle), R=proj(0,0,1,angle);
+    for(const [a,b,name,dx,dy] of [[O,S,'S',-10,16],[O,V,'V',10,4],[O,R,'R',0,-10]]){
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);
+      line.setAttribute('stroke',edge);line.setAttribute('stroke-width','1.5');svg.appendChild(line);
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',b.x+dx);t.setAttribute('y',b.y+dy);t.setAttribute('font-size','11');
+      t.setAttribute('fill',txt);t.setAttribute('text-anchor','middle');t.textContent=name;svg.appendChild(t);
+    }
+    const h=history[person];
+    items.forEach(it=>{
+      const pp=proj(clamp(it.s+h.s),clamp(it.v+h.v),clamp(it.r+h.r),angle);
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',pp.x);c.setAttribute('cy',pp.y);c.setAttribute('r',3);c.setAttribute('fill',it.color);svg.appendChild(c);
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',pp.x);t.setAttribute('y',pp.y-7);t.setAttribute('font-size','8');
+      t.setAttribute('fill',it.color);t.setAttribute('text-anchor','middle');t.textContent=it.label;svg.appendChild(t);
+    });
+    let dragging=false,lastX=0;
+    svg.onpointerdown=e=>{dragging=true;lastX=e.clientX??e.touches?.[0]?.clientX??0;};
+    svg.onpointermove=e=>{
+      if(!dragging)return;
+      const x=e.clientX??e.touches?.[0]?.clientX??0;
+      rotation[person]+=(x-lastX)*0.01;lastX=x;drawAxis(svgId,person);
+    };
+    const up=()=>{dragging=false;};
+    svg.onpointerup=up;svg.onpointerleave=up;svg.style.cursor='grab';svg.style.touchAction='none';
+  }
+  function drawAllAxes(){
+    drawAxis('svgAlice','Alice');drawAxis('svgBob','Bob');drawAxis('svgCharlie','Charlie');
+  }
 
-  // Person-specific shifts so the same item lands in clearly different places.
-  const personShift = {
-    Alice:   { s: 0.25, v: -0.10, r: -0.15 }, // Safety-first: items pulled down-left
-    Bob:     { s: -0.15, v: 0.30, r: -0.10 }, // Value-first: items pulled right
-    Charlie: { s: -0.05, v: -0.20, r: 0.35 }, // Reward-first: items pulled up
+  /* ---------- Events ---------- */
+  [dvEl,drEl,expEl,tauEl].forEach(el=>el.oninput=()=>{chips();compute();});
+  ['Alice','Bob','Charlie'].forEach(p=>{
+    document.getElementById('person'+p).onclick=()=>{
+      current=p;
+      ['Alice','Bob','Charlie'].forEach(q=>document.getElementById('person'+q).classList.toggle('active',q===p));
+      compute();
+    };
+  });
+  function preset(dv,dr,exp){
+    dvEl.value=dv;drEl.value=dr;expEl.value=exp;chips();compute();
+  }
+  document.getElementById('pBaseline').onclick=()=>preset(0,0,0.33);
+  document.getElementById('pRejection').onclick=()=>preset(-0.3,-0.3,0.7);
+  document.getElementById('pAutonomy').onclick=()=>preset(0,0,0);
+  document.getElementById('btnEncounter').onclick=()=>{
+    const {dPhi}=eie();
+    const h=history[current], eta=0.15;
+    h.s=clamp(h.s+eta*dPhi.s);h.v=clamp(h.v+eta*dPhi.v);h.r=clamp(h.r+eta*dPhi.r);
+    drawAllAxes();compute();
+  };
+  document.getElementById('btnReset').onclick=()=>{
+    history[current]={s:0,v:0,r:0};drawAllAxes();compute();
   };
 
-  // Rotation angle per person (radians), adjustable by dragging each panel.
-  const rotation = { Alice: 0, Bob: 0, Charlie: 0 };
-
-  function proj(s, v, r, angle = 0) {
-    // Rotate the V/S plane around the vertical (R) axis, then project:
-    // R straight up, V right, S down-left at the default angle.
-    const cos = Math.cos(angle), sin = Math.sin(angle);
-    const vr = v * cos - s * sin;
-    const sr = v * sin + s * cos;
-    const cx = 55, cy = 118, scale = 48;
-    const x = cx + vr * scale - sr * scale * 0.75;
-    const y = cy - r * scale + sr * scale * 0.75;
-    return { x, y };
-  }
-
-  function drawAxis(svgId, person) {
-    const svg = document.getElementById(svgId);
-    svg.innerHTML = '';
-    const dark = root.classList.contains('dark');
-    const edge = dark ? '#444' : '#999';
-    const txt = dark ? '#888' : '#666';
-
-    const angle = rotation[person];
-    const O = proj(0,0,0,angle);
-    const S = proj(1,0,0,angle);
-    const V = proj(0,1,0,angle);
-    const R = proj(0,0,1,angle);
-
-    // axes
-    for (const [a, b, name, dx, dy] of [
-      [O, S, 'S', -10, 16],
-      [O, V, 'V', 10, 4],
-      [O, R, 'R', 0, -10],
-    ]) {
-      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
-      line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
-      line.setAttribute('stroke', edge); line.setAttribute('stroke-width', '1.5');
-      svg.appendChild(line);
-      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
-      t.setAttribute('x', b.x + dx); t.setAttribute('y', b.y + dy);
-      t.setAttribute('font-size', '11'); t.setAttribute('fill', txt);
-      t.setAttribute('text-anchor', 'middle'); t.textContent = name;
-      svg.appendChild(t);
-    }
-
-    // points with labels
-    const shift = personShift[person];
-    items.forEach(item => {
-      const s = clamp(item.s + shift.s);
-      const v = clamp(item.v + shift.v);
-      const r = clamp(item.r + shift.r);
-      const pp = proj(s, v, r, angle);
-      const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      circle.setAttribute('cx', pp.x); circle.setAttribute('cy', pp.y);
-      circle.setAttribute('r', 3); circle.setAttribute('fill', item.color);
-      svg.appendChild(circle);
-      const label = document.createElementNS('http://www.w3.org/2000/svg','text');
-      label.setAttribute('x', pp.x); label.setAttribute('y', pp.y - 7);
-      label.setAttribute('font-size', '8'); label.setAttribute('fill', item.color);
-      label.setAttribute('text-anchor', 'middle'); label.textContent = item.label;
-      svg.appendChild(label);
-    });
-
-    // drag to rotate
-    let dragging = false, lastX = 0;
-    const onDown = (e) => { dragging = true; lastX = e.clientX ?? e.touches?.[0]?.clientX ?? 0; };
-    const onMove = (e) => {
-      if (!dragging) return;
-      const x = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
-      rotation[person] += (x - lastX) * 0.01;
-      lastX = x;
-      drawAxis(svgId, person);
-    };
-    const onUp = () => { dragging = false; };
-    svg.onpointerdown = onDown;
-    svg.onpointermove = onMove;
-    svg.onpointerup = onUp;
-    svg.onpointerleave = onUp;
-    svg.style.cursor = 'grab';
-    svg.style.touchAction = 'none';
-  }
-
-  function drawAllAxes() {
-    drawAxis('svgAlice', 'Alice');
-    drawAxis('svgBob', 'Bob');
-    drawAxis('svgCharlie', 'Charlie');
-  }
-
-  drawAllAxes();
-  compute();
+  chips();drawAllAxes();compute();
 });
 </script>
 </body>
