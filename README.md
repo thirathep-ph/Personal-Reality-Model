@@ -35,6 +35,12 @@ $$
 \mathcal{W}^p=\{(w_i^p,\mathbf{z}_i^p)\}.
 $$
 
+Personal reality is not fixed. After an event it drifts toward what was experienced:
+
+$$
+\mathcal{W}_{t+1}^{p}=\mathcal{W}_t^{p}+\eta\,\Delta\Phi_t^{p}.
+$$
+
 Two people can value the same things by different amounts, which is why they start from different expectations.
 
 ### 2.2 Encoder, interpretation, and expectation
