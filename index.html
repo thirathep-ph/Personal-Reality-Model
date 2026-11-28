@@ -173,7 +173,7 @@
     </div>
     <div class="step">
       <div class="step-head"><span class="step-num">5</span><h3>Decision: z → softmax</h3></div>
-      <svg id="vizDecision" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Logits and resulting shares"></svg>
+      <svg id="vizDecision" viewBox="0 0 100 54" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Logits and resulting shares"></svg>
       <p>Logits above, resulting S · V · R shares below.</p>
     </div>
   </div>
@@ -262,6 +262,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const col=(k)=>root.classList.contains('dark')?darkColors[k]:colors[k];
   const xPos={S:20,V:50,R:80};
   const els={};
+  const chartBase=document.createElementNS('http://www.w3.org/2000/svg','line');
+  chartBase.setAttribute('x1',6);chartBase.setAttribute('y1',59);
+  chartBase.setAttribute('x2',94);chartBase.setAttribute('y2',59);
+  chartBase.setAttribute('stroke',root.classList.contains('dark')?'#888':'#ccc');
+  chartBase.setAttribute('stroke-width','0.8');
+  chart.appendChild(chartBase);
   ['S','V','R'].forEach(k=>{
     const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
     const val=document.createElementNS('http://www.w3.org/2000/svg','text');
@@ -351,8 +357,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawEieChart(I,Exp){
     const dark=root.classList.contains('dark');
-    const base=34, max=28, xp={s:20,v:50,r:80};
-    let html=`<line x1="4" y1="${base}" x2="96" y2="${base}" stroke="${dark?'#33302c':'#d9d4cb'}" stroke-width="1"/>`;
+    const base=34, max=22, xp={s:20,v:50,r:80};
+    let html=`<line x1="6" y1="${base+1}" x2="94" y2="${base+1}" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
     ['s','v','r'].forEach(k=>{
       const hi=clamp(I[k])*max, he=clamp(Exp[k])*max;
       const key=k.toUpperCase();
@@ -414,18 +420,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawDecision(z,S,V,R){
     const dark=root.classList.contains('dark');
-    const axis=dark?'#999':'#d9d4cb', txt=dark?'#bbb':'#666';
+    const txt=dark?'#bbb':'#666';
     const mx=Math.max(0.01,...Object.values(z).map(Math.abs));
     let html='';
+    // logit row: baseline at y=20, value label above the row
+    html+=`<line x1="6" y1="21" x2="94" y2="21" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
     ['S','V','R'].forEach((k,i)=>{
       const x=20+i*30, v=z[k];
-      const h=Math.min(12,Math.abs(v)/mx*12);
-      const y=v<0?12:12-h;
-      html+=`<text x="${x}" y="${v<0?12+h+7:12-h-2}" font-size="7" fill="${txt}" text-anchor="middle">z=${v.toFixed(2)}</text>`;
-      html+=`<rect x="${x-4}" y="${y}" width="8" height="${h}" fill="${col(k)}" opacity="${v<0?0.45:1}"/>`;
-      const sh={S,V,R}[k]*16;
-      html+=`<rect x="${x-4}" y="${34-sh}" width="8" height="${sh}" fill="${col(k)}"/>`;
-      html+=`<text x="${x}" y="39" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
+      const h=Math.min(8,Math.abs(v)/mx*8);
+      const y=v<0?20:20-h;
+      html+=`<rect x="${x-4}" y="${y}" width="8" height="${h}" fill="${col(k)}" opacity="${v<0?0.5:1}"/>`;
+      html+=`<text x="${x}" y="7" font-size="7" fill="${txt}" text-anchor="middle">z=${v.toFixed(2)}</text>`;
+    });
+    // share row: baseline at y=46, axis label below
+    html+=`<line x1="6" y1="47" x2="94" y2="47" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
+    ['S','V','R'].forEach((k,i)=>{
+      const x=20+i*30, sh={S,V,R}[k]*16;
+      html+=`<rect x="${x-4}" y="${47-sh}" width="8" height="${sh}" fill="${col(k)}"/>`;
+      html+=`<text x="${x}" y="53" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
     });
     vizDecision.innerHTML=html;
   }
