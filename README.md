@@ -2,12 +2,6 @@
 
 **[Interactive demo →](https://thirathep-ph.github.io/Personal-Reality-Model/)**
 
-![Personal Reality Model interface](preview.jpeg)
-
-## Abstract
-
-We present a compact conceptual model of how an objective event becomes a subjective behavioral response. Each individual is described by a *personal reality* — a weighted set of valued objects positioned in a three-dimensional space of Safety, Value, and Reward — and by a *personal encoder* that maps events into an interpretation. The comparison of this interpretation with an expectation derived from personal reality produces a prediction-error vector. A softmax decision head converts that error into shares of behavioral energy across the three dimensions. The model accounts for three observed patterns: defensive escalation following perceived loss, emotional autonomy when expectations vanish, and recovery of Value and Reward when prediction error is acknowledged. An interactive single-file implementation accompanies this note.
-
 ```mermaid
 flowchart LR
     x[Event x_t] --> E[Personal encoder f_p]
@@ -20,6 +14,10 @@ flowchart LR
     Z --> S[softmax → S · V · R shares]
     S --> a[Action a_t]
 ```
+
+## Abstract
+
+We present a compact conceptual model of how an objective event becomes a subjective behavioral response. Each individual is described by a *personal reality* — a weighted set of valued objects positioned in a three-dimensional space of Safety, Value, and Reward — and by a *personal encoder* that maps events into an interpretation. The comparison of this interpretation with an expectation derived from personal reality produces a prediction-error vector. A softmax decision head converts that error into shares of behavioral energy across the three dimensions. The model accounts for three observed patterns: defensive escalation following perceived loss, emotional autonomy when expectations vanish, and recovery of Value and Reward when prediction error is acknowledged. An interactive single-file implementation accompanies this note.
 
 ## 1. Introduction
 

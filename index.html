@@ -168,7 +168,7 @@
     </div>
     <div class="step">
       <div class="step-head"><span class="step-num">4</span><h3>Prediction error ΔΦ<sub>t</sub></h3></div>
-      <svg id="vizDelta" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Prediction error per axis"></svg>
+      <svg id="vizDelta" viewBox="0 0 100 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Prediction error per axis"></svg>
       <p>Up (I &gt; Exp) = gain, down (Exp &gt; I) = loss. Losses push Safety up.</p>
     </div>
     <div class="step">
@@ -387,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ['Alice','Bob','Charlie'].forEach((p,ri)=>{
       const {I}=eieFor(p);
       const base=38-ri*11;
+      html+=`<line x1="38" y1="${base+1}" x2="99" y2="${base+1}" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
       html+=`<text x="2" y="${base-2}" font-size="8" font-weight="600" fill="${pc[p]}">${p}</text>`;
       ['s','v','r'].forEach((k,ki)=>{
         const h=clamp(I[k])*9;
@@ -406,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const y=v<0?20:20-h;
       html+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${c}"/>`;
       html+=`<text x="${x}" y="${v<0?30+h:20-h-6}" font-size="8" font-weight="600" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
-      html+=`<text x="${x}" y="39" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
+      html+=`<text x="${x}" y="46" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
     });
     vizDelta.innerHTML=html;
   }
