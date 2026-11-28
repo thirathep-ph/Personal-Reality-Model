@@ -173,7 +173,7 @@
     </div>
     <div class="step">
       <div class="step-head"><span class="step-num">5</span><h3>Decision: z → softmax</h3></div>
-      <svg id="vizDecision" viewBox="0 0 100 54" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Logits and resulting shares"></svg>
+      <svg id="vizDecision" viewBox="0 0 100 58" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Logits and resulting shares"></svg>
       <p>Logits above, resulting S · V · R shares below.</p>
     </div>
   </div>
@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lab=document.createElementNS('http://www.w3.org/2000/svg','text');
     rect.setAttribute('class','bar'); rect.setAttribute('fill',colors[k]); rect.setAttribute('x',xPos[k]-9); rect.setAttribute('width',18);
     val.setAttribute('class','axis-value');
-    lab.setAttribute('class','axis-label'); lab.setAttribute('x',xPos[k]); lab.setAttribute('y',68); lab.textContent=k;
+    lab.setAttribute('class','axis-label'); lab.setAttribute('x',xPos[k]); lab.setAttribute('y',71); lab.textContent=k;
     chart.appendChild(rect); chart.appendChild(val); chart.appendChild(lab);
     els[k]={rect,val};
   });
@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const {rect,val}=els[k];
       const v={S,V,R}[k], h=v*maxBar;
       rect.setAttribute('y',barBottom-h); rect.setAttribute('height',h);
-      val.setAttribute('x',xPos[k]); val.setAttribute('y',barBottom-h-6); val.textContent=v.toFixed(2);
+      val.setAttribute('x',xPos[k]); val.setAttribute('y',barBottom-h-9); val.textContent=v.toFixed(2);
     });
 
     let msg;
@@ -377,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const w=v*40;
       html+=`<rect x="${w>=0?50:50+w}" y="${y-4}" width="${Math.abs(w)}" height="8" fill="${c}"/>`;
       html+=`<text x="6" y="${y+3}" font-size="8" fill="${txt}">δ${k}</text>`;
-      html+=`<text x="${w>=0?Math.min(96,50+w+3):Math.max(4,50+w-3)}" y="${y-5}" font-size="7" fill="${c}" text-anchor="${w>=0?'start':'end'}">${v.toFixed(2)}</text>`;
+      html+=`<text x="${w>=0?Math.min(96,50+w+3):Math.max(4,50+w-3)}" y="${y-9}" font-size="7" fill="${c}" text-anchor="${w>=0?'start':'end'}">${v.toFixed(2)}</text>`;
     });
     vizEvent.innerHTML=html;
   }
@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const {I}=eieFor(p);
       const base=38-ri*11;
       html+=`<line x1="38" y1="${base+1}" x2="99" y2="${base+1}" stroke="${dark?'#888':'#ccc'}" stroke-width="0.8"/>`;
-      html+=`<text x="2" y="${base-2}" font-size="8" font-weight="600" fill="${pc[p]}">${p}</text>`;
+      html+=`<text x="2" y="${base-8}" font-size="8" font-weight="600" fill="${pc[p]}">${p}</text>`;
       ['s','v','r'].forEach((k,ki)=>{
         const h=clamp(I[k])*9;
         html+=`<rect x="${44+ki*20}" y="${base-h}" width="7" height="${h}" fill="${pc[p]}"/>`;
@@ -412,7 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const c=v<0?col('S'):col('R');
       const y=v<0?20:20-h;
       html+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${c}"/>`;
-      html+=`<text x="${x}" y="${v<0?30+h:20-h-6}" font-size="8" font-weight="600" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
+      html+=`<text x="${x}" y="${v<0?31+h:20-h-9}" font-size="8" font-weight="600" fill="${c}" text-anchor="middle">${v.toFixed(2)}</text>`;
       html+=`<text x="${x}" y="46" font-size="8" fill="${txt}" text-anchor="middle">${k.toUpperCase()}</text>`;
     });
     vizDelta.innerHTML=html;
@@ -437,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ['S','V','R'].forEach((k,i)=>{
       const x=20+i*30, sh={S,V,R}[k]*16;
       html+=`<rect x="${x-4}" y="${47-sh}" width="8" height="${sh}" fill="${col(k)}"/>`;
-      html+=`<text x="${x}" y="53" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
+      html+=`<text x="${x}" y="56" font-size="8" fill="${txt}" text-anchor="middle">${k}</text>`;
     });
     vizDecision.innerHTML=html;
   }
