@@ -44,7 +44,7 @@
   .wrap {
     max-width: 720px;
     margin: 0 auto;
-    padding: 40px 20px 80px;
+    padding: 32px 20px 80px;
   }
   header {
     display: flex;
@@ -65,19 +65,20 @@
     font-size: 0.95rem; color: var(--muted); margin-bottom: 32px;
     border-left: 3px solid var(--line); padding-left: 14px;
   }
-  h2 { font-size: 1.05rem; margin: 30px 0 10px; color: var(--fg); font-weight: 600; }
-  .eq { margin: 12px 0; text-align: center; }
+  h2 { font-size: 1.05rem; margin: 26px 0 10px; color: var(--fg); font-weight: 600; }
+  .eq { margin: 10px 0; text-align: center; }
   .eq .katex { font-size: 1.1em; }
   .card {
     border: 1px solid var(--line); background: var(--card); border-radius: 10px;
-    padding: 20px; margin-bottom: 22px;
+    padding: 18px; margin-bottom: 20px;
   }
-  .grid { display: grid; gap: 16px; }
+  .grid { display: grid; gap: 14px; }
   @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
   label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
   .chip { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--fg); }
   .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   button {
     border: 1px solid var(--line); background: var(--card); color: var(--fg);
     padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; font-family: inherit;
@@ -98,11 +99,11 @@
     border-width: 5px 5px 0; border-style: solid; border-color: var(--tip-bg) transparent transparent transparent;
     pointer-events: none; z-index: 11;
   }
-  svg { width: 100%; height: 220px; display: block; margin-top: 10px; }
+  svg { width: 100%; display: block; margin-top: 10px; }
   .axis-label { font-size: 0.75rem; fill: var(--muted); text-anchor: middle; }
   .axis-value { font-size: 0.7rem; fill: var(--fg); font-weight: 600; text-anchor: middle; }
   .status { margin-top: 8px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
-  .notes { margin-top: 30px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+  .notes { margin-top: 26px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -131,9 +132,9 @@
     <div class="eq"><span class="katex">\(a_t = \arg\min_{a \in \mathcal{A}} \left| E_{\text{total}}(t) - \mathbf{w}_t^\top (\mathbf{z}_t + \Delta\mathbf{z}(a,\Delta\Phi_t)) \right|\)</span></div>
   </div>
 
-  <h2>Thought experiment</h2>
+  <h2>Controls</h2>
   <div class="card grid">
-    <div class="controls">
+    <div>
       <label>
         Personal Reality axis <span data-tip="Which dimension your personal reality weights most — changes the starting balance of Safety, Value, Reward.">?</span>
       </label>
@@ -143,7 +144,9 @@
         <option value="reputation">Reputation</option>
         <option value="goals">Goals</option>
       </select>
+    </div>
 
+    <div>
       <label>
         Event impact on Value <span class="chip" id="dvVal">0.00</span> (ΔV)
         <span data-tip="How much the event changes perceived Value. Negative means a loss — rejection, criticism, failure.">?</span>
@@ -167,25 +170,37 @@
         <span data-tip="Total behavioral energy available. Lower stress shrinks the total pool.">?</span>
       </label>
       <input type="range" id="et" min="0.4" max="1.6" step="0.05" value="1">
-
-      <div class="presets">
-        <button id="pBaseline" class="active">Baseline</button>
-        <button id="pRejection">Rejection shock</button>
-        <button id="pAutonomy">Autonomy (Exp → 0)</button>
-      </div>
     </div>
 
-    <div class="chart-wrap">
-      <svg id="chart" viewBox="0 0 100 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward over time"></svg>
-      <div class="status" id="status">At equilibrium.</div>
+    <div class="presets">
+      <button id="pBaseline" class="active">Baseline</button>
+      <button id="pRejection">Rejection shock</button>
+      <button id="pAutonomy">Autonomy (Exp → 0)</button>
     </div>
+
+    <div class="actions">
+      <button id="btnStep">Step (advance time)</button>
+      <button id="btnReset">Reset history</button>
+    </div>
+  </div>
+
+  <h2>Current balance</h2>
+  <div class="card">
+    <svg id="hist" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Current Safety · Value · Reward"></svg>
+    <div class="status" id="status">At equilibrium.</div>
+  </div>
+
+  <h2>Dynamics over time</h2>
+  <div class="card">
+    <svg id="ts" viewBox="0 0 100 90" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Safety · Value · Reward over time"></svg>
+    <div class="status" id="tsStatus">No steps taken yet.</div>
   </div>
 
   <div class="notes">
     <p><b>Read it:</b> when ΔΦₜ &lt; 0 drives Value and Reward down, Safety compensates so the total stays near its target —
     the model’s version of defensive withdrawal, silence, or cutting ties.</p>
     <p><b>Why people differ:</b> each Personal Reality axis weights Safety, Value, Reward differently before any event happens.</p>
-    <p><b>Soft constraint:</b> the system drifts back toward its target energy gradually, rather than being locked to exactly 1.</p>
+    <p><b>Soft constraint:</b> the system drifts back toward its target energy gradually, step by step — it is not locked to exactly 1.</p>
   </div>
 </div>
 
@@ -208,15 +223,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const isDark = root.classList.toggle('dark');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     tg.textContent = isDark ? 'Light mode' : 'Dark mode';
+    drawAll();
   };
 
-  /* ---------- Model state ---------- */
+  /* ---------- Model ---------- */
   const profiles = {
     people:    { S: 0.5, V: 0.25, R: 0.25 },
     objects:   { S: 0.25, V: 0.5, R: 0.25 },
     reputation:{ S: 0.25, V: 0.25, R: 0.5 },
     goals:     { S: 0.33, V: 0.33, R: 0.33 },
   };
+
+  const colors = { S: '#c0504d', V: '#4a6fa5', R: '#6a9a5f' };
+  const darkColors = { S: '#d47a76', V: '#7d9bbf', R: '#8fb085' };
+  const col = (k) => root.classList.contains('dark') ? darkColors[k] : colors[k];
 
   let state = {
     S: 1/3, V: 1/3, R: 1/3,
@@ -226,11 +246,10 @@ document.addEventListener('DOMContentLoaded', () => {
     tick: 0,
   };
 
-  const MAX_HISTORY = 120;
-  const colors = { S: '#c0504d', V: '#4a6fa5', R: '#6a9a5f' };
-  const darkColors = { S: '#d47a76', V: '#7d9bbf', R: '#8fb085' };
+  const MAX_HISTORY = 200;
+  const ALPHA = 0.25;
 
-  /* ---------- DOM refs ---------- */
+  /* ---------- DOM ---------- */
   const profileEl = document.getElementById('profile');
   const dvEl = document.getElementById('dv');
   const drEl = document.getElementById('dr');
@@ -241,18 +260,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const expV = document.getElementById('expVal');
   const etV = document.getElementById('etVal');
   const status = document.getElementById('status');
-  const svg = document.getElementById('chart');
+  const tsStatus = document.getElementById('tsStatus');
 
-  /* ---------- SVG lines (time series) ---------- */
-  const lines = {};
-  ['S','V','R'].forEach((k) => {
-    const poly = document.createElementNS('http://www.w3.org/2000/svg','polyline');
-    poly.setAttribute('fill','none');
-    poly.setAttribute('stroke', root.classList.contains('dark') ? darkColors[k] : colors[k]);
-    poly.setAttribute('stroke-width','2');
-    svg.appendChild(poly);
-    lines[k] = poly;
-  });
+  const histSvg = document.getElementById('hist');
+  const tsSvg = document.getElementById('ts');
 
   function clamp(v, a = 0, b = 1) { return Math.min(b, Math.max(a, v)); }
 
@@ -261,16 +272,182 @@ document.addEventListener('DOMContentLoaded', () => {
     state.S = pr.S; state.V = pr.V; state.R = pr.R;
     state.targetS = pr.S; state.targetV = pr.V; state.targetR = pr.R;
     state.history = [];
-    compute();
+    state.tick = 0;
+    updateChips();
+    drawAll();
   }
 
   function applyPreset(p) {
     dvEl.value = p.dv; drEl.value = p.dr; expEl.value = p.exp;
-    dvV.textContent = p.dv.toFixed(2);
-    drV.textContent = p.dr.toFixed(2);
-    expV.textContent = p.exp.toFixed(2);
-    compute();
+    updateChips();
+    computeTargets();
   }
+
+  function updateChips() {
+    dvV.textContent = dvEl.value.toFixed(2);
+    drV.textContent = drEl.value.toFixed(2);
+    expV.textContent = expEl.value.toFixed(2);
+    etV.textContent = etEl.value.toFixed(2);
+  }
+
+  function computeTargets() {
+    const dV = +dvEl.value;
+    const dR = +drEl.value;
+    const ETotal = +etEl.value;
+    const base = profiles[profileEl.value];
+
+    let tgtV = clamp(base.V + dV);
+    let tgtR = clamp(base.R + dR);
+    const drop = Math.max(0, (base.V + base.R) - (tgtV + tgtR));
+    let tgtS = clamp(base.S + drop * 0.8);
+
+    state.targetS = tgtS * ETotal;
+    state.targetV = tgtV * ETotal;
+    state.targetR = tgtR * ETotal;
+    state.ETotal = ETotal;
+  }
+
+  function step() {
+    computeTargets();
+    state.S += (state.targetS - state.S) * ALPHA;
+    state.V += (state.targetV - state.V) * ALPHA;
+    state.R += (state.targetR - state.R) * ALPHA;
+
+    const dV = +dvEl.value;
+    const dR = +drEl.value;
+    const exp = +expEl.value;
+    const I = (dV + dR) / 2;
+    const dPhi = I - exp;
+
+    state.history.push({ t: state.tick, S: state.S, V: state.V, R: state.R, dPhi });
+    if (state.history.length > MAX_HISTORY) state.history.shift();
+    state.tick++;
+    drawAll();
+  }
+
+  function resetHistory() {
+    state.history = [];
+    state.tick = 0;
+    drawAll();
+  }
+
+  /* ---------- Draw ---------- */
+  function drawHist() {
+    const barBottom = 52;
+    const maxBar = 40;
+    const xPos = { S: 22, V: 50, R: 78 };
+
+    // clear existing bars
+    while (histSvg.firstChild) histSvg.removeChild(histSvg.firstChild);
+
+    ['S','V','R'].forEach((k) => {
+      const v = state[k];
+      const h = v * maxBar;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x', xPos[k] - 8);
+      rect.setAttribute('y', barBottom - h);
+      rect.setAttribute('width', 16);
+      rect.setAttribute('height', h);
+      rect.setAttribute('fill', col(k));
+      histSvg.appendChild(rect);
+
+      const val = document.createElementNS('http://www.w3.org/2000/svg','text');
+      val.setAttribute('x', xPos[k]);
+      val.setAttribute('y', barBottom - h - 5);
+      val.setAttribute('class', 'axis-value');
+      val.textContent = v.toFixed(2);
+      histSvg.appendChild(val);
+
+      const lab = document.createElementNS('http://www.w3.org/2000/svg','text');
+      lab.setAttribute('x', xPos[k]);
+      lab.setAttribute('y', barBottom + 14);
+      lab.setAttribute('class', 'axis-label');
+      lab.textContent = k;
+      histSvg.appendChild(lab);
+    });
+  }
+
+  function drawTs() {
+    while (tsSvg.firstChild) tsSvg.removeChild(tsSvg.firstChild);
+
+    const pad = 10;
+    const plotW = 80; // viewBox width 100, pad 10 each side
+    const plotH = 70; // viewBox height 90, pad 10 top/bottom
+    const h0 = pad;
+    const w0 = pad;
+
+    if (state.history.length === 0) return;
+
+    const maxVal = Math.max(1, ...state.history.flatMap(p => [p.S, p.V, p.R]));
+    const scaleY = plotH / maxVal;
+    const n = state.history.length;
+    const stepX = n === 1 ? plotW : plotW / (n - 1);
+
+    // axis lines
+    const xAxis = document.createElementNS('http://www.w3.org/2000/svg','line');
+    xAxis.setAttribute('x1', w0); xAxis.setAttribute('y1', pad + plotH);
+    xAxis.setAttribute('x2', w0 + plotW); xAxis.setAttribute('y2', pad + plotH);
+    xAxis.setAttribute('stroke', varLine()); xAxis.setAttribute('stroke-width','1');
+    tsSvg.appendChild(xAxis);
+
+    const yAxis = document.createElementNS('http://www.w3.org/2000/svg','line');
+    yAxis.setAttribute('x1', w0); yAxis.setAttribute('y1', pad);
+    yAxis.setAttribute('x2', w0); yAxis.setAttribute('y2', pad + plotH);
+    yAxis.setAttribute('stroke', varLine()); yAxis.setAttribute('stroke-width','1');
+    tsSvg.appendChild(yAxis);
+
+    ['S','V','R'].forEach((k) => {
+      const pts = state.history.map((p, i) => {
+        const x = w0 + i * stepX;
+        const y = pad + plotH - p[k] * scaleY;
+        return `${x},${y}`;
+      }).join(' ');
+      const poly = document.createElementNS('http://www.w3.org/2000/svg','polyline');
+      poly.setAttribute('points', pts);
+      poly.setAttribute('fill','none');
+      poly.setAttribute('stroke', col(k));
+      poly.setAttribute('stroke-width','2');
+      tsSvg.appendChild(poly);
+    });
+
+    const cur = state.history[n - 1];
+    const lastDPhi = cur.dPhi || 0;
+    let msg;
+    if (cur.S > cur.V + 0.15 && cur.S > cur.R + 0.15) {
+      msg = 'Defensive: Safety dominant.';
+    } else if (lastDPhi < -0.15) {
+      msg = 'Negative prediction error (ΔΦₜ &lt; 0).';
+    } else if (Math.abs(lastDPhi) < 0.05) {
+      msg = 'Near equilibrium.';
+    } else {
+      msg = 'Re-balancing.';
+    }
+    tsStatus.textContent = msg + ` steps=${n} [S=${cur.S.toFixed(2)} V=${cur.V.toFixed(2)} R=${cur.R.toFixed(2)}]`;
+  }
+
+  function varLine() {
+    return root.classList.contains('dark') ? '#33302c' : '#d9d4cb';
+  }
+
+  function drawAll() {
+    drawHist();
+    drawTs();
+    const cur = state.history.length ? state.history[state.history.length-1] : state;
+    const dV = +dvEl.value;
+    const dR = +drEl.value;
+    const exp = +expEl.value;
+    const I = (dV + dR) / 2;
+    const dPhi = I - exp;
+    status.textContent =
+      `S=${cur.S.toFixed(2)} V=${cur.V.toFixed(2)} R=${cur.R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}`;
+  }
+
+  /* ---------- Events ---------- */
+  profileEl.onchange = () => setProfile(profileEl.value);
+
+  [dvEl, drEl, expEl, etEl].forEach(el => {
+    el.oninput = () => { updateChips(); computeTargets(); drawAll(); };
+  });
 
   document.getElementById('pBaseline').onclick = () => { applyPreset({dv:0,dr:0,exp:0.33}); setActive('pBaseline'); };
   document.getElementById('pRejection').onclick = () => { applyPreset({dv:-0.3,dr:-0.3,exp:0.7}); setActive('pRejection'); };
@@ -280,109 +457,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById(id).classList.add('active');
   }
 
-  profileEl.onchange = () => { setProfile(profileEl.value); };
-  [dvEl, drEl, expEl, etEl].forEach(el => el.oninput = () => {
-    dvV.textContent = dvEl.value.toFixed(2);
-    drV.textContent = drEl.value.toFixed(2);
-    expV.textContent = expEl.value.toFixed(2);
-    etV.textContent = etEl.value.toFixed(2);
-    compute();
-  });
+  document.getElementById('btnStep').onclick = step;
+  document.getElementById('btnReset').onclick = resetHistory;
 
-  /* ---------- Core step ---------- */
-  function step() {
-    const dV = +dvEl.value;
-    const dR = +drEl.value;
-    const exp = +expEl.value;
-    const ETotal = +etEl.value;
-
-    const I = (dV + dR) / 2;
-    const dPhi = I - exp;
-
-    const baseS = profiles[profileEl.value].S;
-    const baseV = profiles[profileEl.value].V;
-    const baseR = profiles[profileEl.value].R;
-
-    // Apply event shock to targets
-    let tgtV = clamp(baseV + dV);
-    let tgtR = clamp(baseR + dR);
-    // Safety compensates when value+reward drop below their prior sum
-    const drop = Math.max(0, (baseV + baseR) - (tgtV + tgtR));
-    let tgtS = clamp(baseS + drop * 0.8);
-
-    // Soft constraint: glide toward targets gradually
-    state.targetS = tgtS * ETotal;
-    state.targetV = tgtV * ETotal;
-    state.targetR = tgtR * ETotal;
-    state.ETotal = ETotal;
-
-    const alpha = 0.15; // softening factor
-    state.S += (state.targetS - state.S) * alpha;
-    state.V += (state.targetV - state.V) * alpha;
-    state.R += (state.targetR - state.R) * alpha;
-
-    // Record history
-    state.history.push({ S: state.S, V: state.V, R: state.R, dPhi });
-    if (state.history.length > MAX_HISTORY) state.history.shift();
-    state.tick++;
-  }
-
-  function draw() {
-    const h = svg.clientHeight || 220;
-    const w = svg.clientWidth || 300;
-    const pad = 8;
-    const plotH = h - pad * 2;
-    const plotW = w - pad * 2;
-
-    const maxVal = Math.max(...state.history.map(p => Math.max(p.S, p.V, p.R)), 1);
-    const scaleY = plotH / maxVal;
-    const stepX = plotW / Math.max(1, state.history.length - 1);
-
-    ['S','V','R'].forEach((k) => {
-      const pts = state.history.map((p, i) => {
-        const x = pad + i * stepX;
-        const y = pad + plotH - p[k] * scaleY;
-        return `${x},${y}`;
-      }).join(' ');
-      lines[k].setAttribute('points', pts);
-    });
-
-    const cur = state.history[state.history.length - 1] || { S: state.S, V: state.V, R: state.R };
-    const dPhi = cur.dPhi || 0;
-    let msg;
-    if (cur.S > cur.V + 0.15 && cur.S > cur.R + 0.15) {
-      msg = 'Defensive: Safety dominant — withdrawal, silence, cutting ties.';
-    } else if (dPhi < -0.15) {
-      msg = 'Negative prediction error (ΔΦₜ &lt; 0): Value and Reward under pressure.';
-    } else if (Math.abs(dPhi) < 0.05) {
-      msg = 'Equilibrium near target energy.';
-    } else {
-      msg = 'Re-balancing.';
-    }
-    status.textContent = msg + ` [S=${cur.S.toFixed(2)} V=${cur.V.toFixed(2)} R=${cur.R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
-  }
-
-  function compute() {
-    step();
-    draw();
-  }
-
-  /* ---------- Loop ---------- */
-  let running = true;
-  function loop() {
-    if (running) {
-      step();
-      draw();
-      requestAnimationFrame(loop);
-    }
-  }
-  loop();
-
-  /* Stop recompute on slider release so it doesn't fight the loop */
-  [dvEl, drEl, expEl, etEl, profileEl].forEach(el => {
-    el.onmouseup = () => compute();
-    el.onchange = () => compute();
-  });
+  /* init */
+  setProfile('people');
+  drawAll();
 });
 </script>
 </body>

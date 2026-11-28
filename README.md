@@ -65,6 +65,13 @@ flowchart LR
 2. **Emotional Autonomy ($Exp_t \to 0$).** As expectation vanishes, prediction error collapses regardless of the event; behavior stops being reactive to others' updates.
 3. **De-escalation via Emotional Acknowledgement.** Naming $\Delta \Phi_t$ reduces the need for Safety to over-compensate, allowing $V_t$ and $R_t$ to recover without defensive spikes.
 
+## How to use the simulator
+
+1. Pick a **Personal Reality axis** — it sets the starting balance of Safety / Value / Reward.
+2. Move sliders for **Event impact on Value**, **Event impact on Reward**, **Expectation level**, and **Total energy**.
+3. Click **Step** to advance time one tick; watch the histogram and time series update.
+4. Click **Reset history** to clear the time series and start over.
+
 ## Deployment
 
 Enable GitHub Pages under Settings → Pages (source: `main` / root).
