@@ -140,6 +140,7 @@
         <button id="pBaseline" class="active" data-tip="No shock.">Baseline</button>
         <button id="pRejection" data-tip="Rejection shock: Value and Reward drop.">Rejection shock</button>
         <button id="pAutonomy" data-tip="Expectation → 0; prediction error collapses.">Autonomy (Exp → 0)</button>
+        <button id="pGain" data-tip="Expectation below interpretation (ΔΦ > 0): Value and Reward take the larger shares — satisfaction.">Gain (Exp &lt; I)</button>
       </div>
     </div>
     <div class="chart-wrap">
@@ -168,7 +169,7 @@
     <div class="step">
       <div class="step-head"><span class="step-num">4</span><h3>Prediction error ΔΦ<sub>t</sub></h3></div>
       <svg id="vizDelta" viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Prediction error per axis"></svg>
-      <p>Up = surplus, down = loss.</p>
+      <p>Up (I &gt; Exp) = gain, down (Exp &gt; I) = loss. Losses push Safety up.</p>
     </div>
     <div class="step">
       <div class="step-head"><span class="step-num">5</span><h3>Decision: z → softmax</h3></div>
@@ -329,14 +330,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let msg;
     if(S>0.55) msg='Defensive: Safety takes the largest share.';
-    else if(dPhi.v<-0.3||dPhi.r<-0.3) msg='Value/Reward suppressed — shares rebalancing toward Safety.';
+    else if(dPhi.v<-0.3||dPhi.r<-0.3) msg='Loss: Value/Reward suppressed — shares rebalancing toward Safety.';
+    else if(dPhi.v>0.3||dPhi.r>0.3) msg='Gain: Value/Reward take the larger shares — satisfaction.';
     else msg='Equilibrium: S · V · R shares balanced.';
+    const f=(v)=>v.toFixed(2);
     status.textContent =
-      `${msg}\nI=(${I.s.toFixed(2)},${I.v.toFixed(2)},${I.r.toFixed(2)})  ` +
-      `Exp=(${Exp.s.toFixed(2)},${Exp.v.toFixed(2)},${Exp.r.toFixed(2)})\n` +
-      `ΔΦ=(${dPhi.s.toFixed(2)},${dPhi.v.toFixed(2)},${dPhi.r.toFixed(2)})  ` +
-      `z=(${zS.toFixed(2)},${zV.toFixed(2)},${zR.toFixed(2)})  ` +
-      `S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)}`;
+      `${msg}\n` +
+      `I      (S,V,R) = ${f(I.s)}, ${f(I.v)}, ${f(I.r)}\n` +
+      `Exp    (S,V,R) = ${f(Exp.s)}, ${f(Exp.v)}, ${f(Exp.r)}\n` +
+      `ΔΦ     (S,V,R) = ${f(dPhi.s)}, ${f(dPhi.v)}, ${f(dPhi.r)}\n` +
+      `z      (S,V,R) = ${f(zS)}, ${f(zV)}, ${f(zR)}\n` +
+      `share  S=${f(S)}  V=${f(V)}  R=${f(R)}`;
 
     drawEieChart(I,Exp);
     drawEvent(+dvEl.value,+drEl.value);
@@ -352,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ['s','v','r'].forEach(k=>{
       const hi=clamp(I[k])*max, he=clamp(Exp[k])*max;
       const key=k.toUpperCase();
-      html+=`<rect x="${xp[k]-8}" y="${base-he}" width="7" height="${he}" fill="none" stroke="${dark?'#888':'#999'}" stroke-width="1"/>`;
+      html+=`<rect x="${xp[k]-8}" y="${base-he}" width="7" height="${he}" fill="none" stroke="${dark?'#bbb':'#777'}" stroke-width="1.2"/>`;
       html+=`<rect x="${xp[k]+1}" y="${base-hi}" width="7" height="${hi}" fill="${col(key)}"/>`;
       html+=`<text x="${xp[k]}" y="40" font-size="8" text-anchor="middle" fill="${dark?'#888':'#666'}">${key}</text>`;
     });
@@ -361,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawEvent(dv,dr){
     const dark=root.classList.contains('dark');
-    const axis=dark?'#33302c':'#d9d4cb', txt=dark?'#888':'#666';
+    const axis=dark?'#666':'#d9d4cb', txt=dark?'#bbb':'#666';
     let html=`<line x1="50" y1="4" x2="50" y2="36" stroke="${axis}" stroke-width="1"/>`;
     [{k:'V',v:dv,c:col('V'),y:14},{k:'R',v:dr,c:col('R'),y:28}].forEach(({k,v,c,y})=>{
       const w=v*40;
@@ -374,16 +378,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawEncoder(){
     const dark=root.classList.contains('dark');
-    const axis=dark?'#33302c':'#d9d4cb', txt=dark?'#888':'#666';
+    const txt=dark?'#bbb':'#666';
     const pc={Alice:col('S'),Bob:col('V'),Charlie:col('R')};
     let html='';
+    ['S','V','R'].forEach((k,i)=>{
+      html+=`<text x="${44+i*22}" y="7" font-size="7" fill="${txt}" text-anchor="middle">${k}</text>`;
+    });
     ['Alice','Bob','Charlie'].forEach((p,ri)=>{
       const {I}=eieFor(p);
-      const by=11+ri*10, base=by+7;
-      html+=`<text x="3" y="${by+3}" font-size="7" fill="${txt}">${p[0]}</text>`;
+      const base=38-ri*11;
+      html+=`<text x="2" y="${base-2}" font-size="6.5" fill="${pc[p]}">${p}</text>`;
       ['s','v','r'].forEach((k,ki)=>{
-        const h=clamp(I[k])*7;
-        html+=`<rect x="${18+ki*22}" y="${base-h}" width="5" height="${h}" fill="${pc[p]}"/>`;
+        const h=clamp(I[k])*9;
+        html+=`<rect x="${36+ki*22}" y="${base-h}" width="6" height="${h}" fill="${pc[p]}"/>`;
       });
     });
     vizEncoder.innerHTML=html;
@@ -391,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawDelta(dPhi){
     const dark=root.classList.contains('dark');
-    const axis=dark?'#555':'#bbb', txt=dark?'#888':'#666';
+    const axis=dark?'#666':'#bbb', txt=dark?'#bbb':'#666';
     let html=`<line x1="4" y1="20" x2="96" y2="20" stroke="${axis}" stroke-width="1"/>`;
     ['s','v','r'].forEach((k,i)=>{
       const x=20+i*30, v=dPhi[k], h=Math.min(11,Math.abs(v)*12);
@@ -406,7 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function drawDecision(z,S,V,R){
     const dark=root.classList.contains('dark');
-    const axis=dark?'#33302c':'#d9d4cb', txt=dark?'#888':'#666';
+    const axis=dark?'#666':'#d9d4cb', txt=dark?'#bbb':'#666';
     const mx=Math.max(0.01,...Object.values(z).map(Math.abs));
     let html='';
     ['S','V','R'].forEach((k,i)=>{
@@ -433,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const svg=document.getElementById(svgId);
     svg.innerHTML='';
     const dark=root.classList.contains('dark');
-    const edge=dark?'#444':'#999', txt=dark?'#888':'#666';
+    const edge=dark?'#8a8a8a':'#999', txt=dark?'#bbb':'#666';
     const angle=rotation[person];
     const O=proj(0,0,0,angle), S=proj(1,0,0,angle), V=proj(0,1,0,angle), R=proj(0,0,1,angle);
     for(const [a,b,name,dx,dy] of [[O,S,'S',-10,16],[O,V,'V',10,4],[O,R,'R',0,-10]]){
@@ -484,6 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pBaseline').onclick=()=>preset(0,0,0.33);
   document.getElementById('pRejection').onclick=()=>preset(-0.3,-0.3,0.7);
   document.getElementById('pAutonomy').onclick=()=>preset(0,0,0);
+  document.getElementById('pGain').onclick=()=>preset(0.3,0.3,0.1);
   chips();drawAllAxes();compute();
 });
 </script>
