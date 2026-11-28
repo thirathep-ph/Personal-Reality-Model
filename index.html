@@ -61,6 +61,16 @@
   .status { margin-top: 8px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
   .notes { margin-top: 26px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   .notes b { color: var(--fg); }
+  /* 3D box */
+  .box3d { position: relative; width: 150px; height: 150px; margin: 0 auto 10px; perspective: 600px; }
+  .cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-15deg) rotateY(25deg); }
+  .face { position: absolute; width: 150px; height: 150px; background: rgba(74,111,165,0.15); border: 1px solid var(--line); backdrop-filter: blur(2px); }
+  .front  { transform: rotateY(0deg) translateZ(75px); }
+  .back   { transform: rotateY(180deg) translateZ(75px); }
+  .right  { transform: rotateY(90deg) translateZ(75px); }
+  .left   { transform: rotateY(-90deg) translateZ(75px); }
+  .top    { transform: rotateX(90deg) translateZ(75px); }
+  .bottom { transform: rotateX(-90deg) translateZ(75px); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -76,8 +86,8 @@
   </header>
 
   <div class="intro">
-    A toy model — not self-help advice. Personal reality is a point in a multidimensional embedding space. Each axis
-    (people, objects, reputation, goals) pulls Safety · Value · Reward in a different direction.
+    A toy model — not self-help advice. Personal reality is a point in a multidimensional space; Safety · Value · Reward
+    settle into a balance that can drift over time after an event.
   </div>
 
   <h2>The equations</h2>
@@ -88,23 +98,19 @@
     <div class="eq"><span class="katex">\(a_t = \arg\min_{a \in \mathcal{A}} \left| E_{\text{total}}(t) - \mathbf{w}_t^\top (\mathbf{z}_t + \Delta\mathbf{z}(a,\Delta\Phi_t)) \right|\)</span></div>
   </div>
 
-  <h2>Personal Reality in embedding space</h2>
-  <div class="card grid">
-    <div style="min-width:0;">
-      <label>
-        Personal Reality X <span class="chip" id="pxVal">0.00</span>
-        <span data-tip="Position on the embedding space X axis. Shifts which SVR prior dominates.">?</span>
-      </label>
-      <input type="range" id="px" min="-1" max="1" step="0.05" value="0">
-      <label>
-        Personal Reality Y <span class="chip" id="pyVal">0.00</span>
-        <span data-tip="Position on the embedding space Y axis. Shifts which SVR prior dominates.">?</span>
-      </label>
-      <input type="range" id="py" min="-1" max="1" step="0.05" value="0">
+  <h2>Personal Reality (embedding space)</h2>
+  <div class="card">
+    <div class="box3d">
+      <div class="cube">
+        <div class="face front"></div>
+        <div class="face back"></div>
+        <div class="face right"></div>
+        <div class="face left"></div>
+        <div class="face top"></div>
+        <div class="face bottom"></div>
+      </div>
     </div>
-    <div style="min-width:0;">
-      <svg id="emb" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Personal reality position in embedding space"></svg>
-    </div>
+    <p style="font-size:0.85rem;color:var(--muted);text-align:center;">Static representation of personal reality as a multidimensional weight matrix — it does not move in this view.</p>
   </div>
 
   <h2>Controls</h2>
@@ -157,7 +163,7 @@
   <div class="notes">
     <p><b>Read it:</b> when ΔΦₜ &lt; 0 drives Value and Reward down, Safety compensates so the total stays near its target —
     the model’s version of defensive withdrawal, silence, or cutting ties.</p>
-    <p><b>Embedding space:</b> moving Personal Reality in this space changes which SVR dimension dominates before any event happens.</p>
+    <p><b>Time series:</b> each Step advances one tick. Watch how S, V, R drift toward their new target after an event — personal reality and interpretation can change over time.</p>
     <p><b>Soft constraint:</b> the system drifts back toward its target energy gradually, step by step — it is not locked to exactly 1.</p>
   </div>
 </div>
@@ -194,31 +200,24 @@ document.addEventListener('DOMContentLoaded', () => {
     ETotal: 1,
     history: [],
     tick: 0,
-    px: 0, py: 0,
   };
 
   const MAX_HISTORY = 200;
   const ALPHA = 0.25;
 
-  const profileEl = document.getElementById('profile');
   const dvEl = document.getElementById('dv');
   const drEl = document.getElementById('dr');
   const expEl = document.getElementById('exp');
   const etEl = document.getElementById('et');
-  const pxEl = document.getElementById('px');
-  const pyEl = document.getElementById('py');
   const dvV = document.getElementById('dvVal');
   const drV = document.getElementById('drVal');
   const expV = document.getElementById('expVal');
   const etV = document.getElementById('etVal');
-  const pxV = document.getElementById('pxVal');
-  const pyV = document.getElementById('pyVal');
   const status = document.getElementById('status');
   const tsStatus = document.getElementById('tsStatus');
 
   const histSvg = document.getElementById('hist');
   const tsSvg = document.getElementById('ts');
-  const embSvg = document.getElementById('emb');
 
   function clamp(v, a = 0, b = 1) { return Math.min(b, Math.max(a, v)); }
 
@@ -227,31 +226,26 @@ document.addEventListener('DOMContentLoaded', () => {
     drV.textContent = drEl.value.toFixed(2);
     expV.textContent = expEl.value.toFixed(2);
     etV.textContent = etEl.value.toFixed(2);
-    pxV.textContent = pxEl.value.toFixed(2);
-    pyV.textContent = pyEl.value.toFixed(2);
   }
 
-  function computeTargetsFromEmbedding() {
-    const px = +pxEl.value;
-    const py = +pyEl.value;
+  function computeTargets() {
+    const dV = +dvEl.value;
+    const dR = +drEl.value;
     const ETotal = +etEl.value;
 
-    // Each axis direction pulls one SVR dimension.
-    // People axis (px>0): Safety up. Objects axis (px<0): Value up.
-    // Reputation axis (py>0): Reward up. Goals axis (py<0): balanced baseline.
-    const rawS = 0.33 + px * 0.35 - py * 0.1;
-    const rawV = 0.33 - px * 0.25 + py * 0.05;
-    const rawR = 0.33 + py * 0.30 + px * 0.05;
+    let tgtV = clamp(1/3 + dV);
+    let tgtR = clamp(1/3 + dR);
+    const drop = Math.max(0, (1/3 + 1/3) - (tgtV + tgtR));
+    let tgtS = clamp(1/3 + drop * 0.8);
 
-    const norm = Math.sqrt(rawS*rawS + rawV*rawV + rawR*rawR) || 1;
-    state.targetS = clamp(rawS / norm) * ETotal;
-    state.targetV = clamp(rawV / norm) * ETotal;
-    state.targetR = clamp(rawR / norm) * ETotal;
+    state.targetS = tgtS * ETotal;
+    state.targetV = tgtV * ETotal;
+    state.targetR = tgtR * ETotal;
     state.ETotal = ETotal;
   }
 
   function step() {
-    computeTargetsFromEmbedding();
+    computeTargets();
     state.S += (state.targetS - state.S) * ALPHA;
     state.V += (state.targetV - state.V) * ALPHA;
     state.R += (state.targetR - state.R) * ALPHA;
@@ -272,20 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
     state.history = [];
     state.tick = 0;
     drawAll();
-  }
-
-  function drawEmb() {
-    while (embSvg.firstChild) embSvg.removeChild(embSvg.firstChild);
-    const cx = 50 + (+pxEl.value) * 40;
-    const cy = 50 - (+pyEl.value) * 40;
-    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', 5);
-    dot.setAttribute('fill', col('V'));
-    embSvg.appendChild(dot);
-    const lab = document.createElementNS('http://www.w3.org/2000/svg','text');
-    lab.setAttribute('x', cx); lab.setAttribute('y', cy + 18);
-    lab.setAttribute('class','axis-label'); lab.textContent = 'W';
-    embSvg.appendChild(lab);
   }
 
   function drawHist() {
@@ -366,7 +346,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function drawAll() {
-    drawEmb();
     drawHist();
     drawTs();
     const cur = state.history.length ? state.history[state.history.length-1] : state;
@@ -379,22 +358,18 @@ document.addEventListener('DOMContentLoaded', () => {
       `S=${cur.S.toFixed(2)} V=${cur.V.toFixed(2)} R=${cur.R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}`;
   }
 
-  pxEl.oninput = () => { updateChips(); computeTargetsFromEmbedding(); drawAll(); };
-  pyEl.oninput = () => { updateChips(); computeTargetsFromEmbedding(); drawAll(); };
   [dvEl, drEl, expEl, etEl].forEach(el => {
-    el.oninput = () => { updateChips(); drawAll(); };
+    el.oninput = () => { updateChips(); computeTargets(); drawAll(); };
   });
 
   document.getElementById('pBaseline').onclick = () => {
-    pxEl.value = 0; pyEl.value = 0;
     dvEl.value = 0; drEl.value = 0; expEl.value = 0.33;
-    updateChips(); computeTargetsFromEmbedding();
+    updateChips(); computeTargets();
     setActive('pBaseline'); drawAll();
   };
   document.getElementById('pRejection').onclick = () => {
-    pxEl.value = -0.4; pyEl.value = -0.4;
     dvEl.value = -0.3; drEl.value = -0.3; expEl.value = 0.7;
-    updateChips(); computeTargetsFromEmbedding();
+    updateChips(); computeTargets();
     setActive('pRejection'); drawAll();
   };
   document.getElementById('pAutonomy').onclick = () => {
@@ -409,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnStep').onclick = step;
   document.getElementById('btnReset').onclick = resetHistory;
 
-  computeTargetsFromEmbedding();
+  computeTargets();
   drawAll();
 });
 </script>
