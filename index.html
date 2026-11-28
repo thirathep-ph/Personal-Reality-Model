@@ -156,7 +156,7 @@
   <h2>Personal Reality in embedding space</h2>
   <div class="card">
     <svg id="space3d" viewBox="0 0 140 160" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Personal reality in Safety · Value · Reward embedding space"></svg>
-    <p class="emb-caption">Each dot is one person’s personal reality in the Safety · Value · Reward space. Different people place different dots — that is why the same event shifts them into different balances.</p>
+    <p class="emb-caption">Each arrow is one person’s personal reality vector in the Safety · Value · Reward space. Same annotated event — different positions — because each person values the dimensions differently.</p>
   </div>
 
   <div class="notes">
@@ -327,22 +327,44 @@ document.addEventListener('DOMContentLoaded', () => {
     lbl(Y, 'V', -6, 14);
     lbl(Z, 'R', 0, -8);
 
+    const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+    const marker = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    marker.setAttribute('id','arrow');
+    marker.setAttribute('markerWidth','8'); marker.setAttribute('markerHeight','8');
+    marker.setAttribute('refX','6'); marker.setAttribute('refY','3'); marker.setAttribute('orient','auto');
+    const mpoly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    mpoly.setAttribute('points','0,0 6,3 0,6'); mpoly.setAttribute('fill','#444');
+    marker.appendChild(mpoly);
+    defs.appendChild(marker);
+    space3d.appendChild(defs);
+
     const pts = [
-      { label: 'A', s: 0.6, v: 0.2, r: 0.2, color: '#c0504d' },
-      { label: 'B', s: 0.2, v: 0.6, r: 0.2, color: '#4a6fa5' },
-      { label: 'C', s: 0.2, v: 0.2, r: 0.6, color: '#6a9a5f' },
+      { label: 'Person A', desc: 'Safety-focused', s: 0.6, v: 0.2, r: 0.2, color: '#c0504d' },
+      { label: 'Person B', desc: 'Value-focused', s: 0.2, v: 0.6, r: 0.2, color: '#4a6fa5' },
+      { label: 'Person C', desc: 'Reward-focused', s: 0.2, v: 0.2, r: 0.6, color: '#6a9a5f' },
     ];
     pts.forEach(p => {
       const pp = proj(p.s, p.v, p.r);
+      const vline = document.createElementNS('http://www.w3.org/2000/svg','line');
+      vline.setAttribute('x1', o.x); vline.setAttribute('y1', o.y);
+      vline.setAttribute('x2', pp.x); vline.setAttribute('y2', pp.y);
+      vline.setAttribute('stroke', p.color); vline.setAttribute('stroke-width', '2');
+      vline.setAttribute('marker-end', 'url(#arrow)');
+      space3d.appendChild(vline);
       const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      c.setAttribute('cx', pp.x); c.setAttribute('cy', pp.y); c.setAttribute('r', 4);
+      c.setAttribute('cx', pp.x); c.setAttribute('cy', pp.y); c.setAttribute('r', 3.5);
       c.setAttribute('fill', p.color); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1');
       space3d.appendChild(c);
       const t = document.createElementNS('http://www.w3.org/2000/svg','text');
-      t.setAttribute('x', pp.x); t.setAttribute('y', pp.y - 7);
-      t.setAttribute('font-size', '10'); t.setAttribute('fill', p.color);
+      t.setAttribute('x', pp.x); t.setAttribute('y', pp.y - 9);
+      t.setAttribute('font-size', '9'); t.setAttribute('fill', p.color);
       t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-weight', '600'); t.textContent = p.label;
       space3d.appendChild(t);
+      const d = document.createElementNS('http://www.w3.org/2000/svg','text');
+      d.setAttribute('x', pp.x); d.setAttribute('y', pp.y + 10);
+      d.setAttribute('font-size', '8'); d.setAttribute('fill', dark ? '#888' : '#666');
+      d.setAttribute('text-anchor', 'middle'); d.textContent = p.desc;
+      space3d.appendChild(d);
     });
   }
 
