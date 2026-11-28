@@ -15,6 +15,8 @@ flowchart LR
     S --> a[Action a_t]
 ```
 
+**Figure 1.** Closed loop of the model: an event is read through a personal encoder, compared with an expectation derived from personal reality, and converted by a softmax decision head into Safety · Value · Reward shares.
+
 ## Abstract
 
 We present a compact conceptual model of how an objective event becomes a subjective behavioral response. Each individual is described by a *personal reality* — a weighted set of valued objects positioned in a three-dimensional space of Safety, Value, and Reward — and by a *personal encoder* that maps events into an interpretation. The comparison of this interpretation with an expectation derived from personal reality produces a prediction-error vector. A softmax decision head converts that error into shares of behavioral energy across the three dimensions. The model accounts for three observed patterns: defensive escalation following perceived loss, emotional autonomy when expectations vanish, and recovery of Value and Reward when prediction error is acknowledged. An interactive single-file implementation accompanies this note.
@@ -85,6 +87,8 @@ For Alice under rejection shock ($\delta_V=\delta_R=-0.3$), read from the implem
 | Prediction error $\Delta\Phi$ | $(-0.37,\ -0.82,\ -0.54)$ |
 | Logits $z$ | $(1.63,\ -0.98,\ -0.65)$ |
 | Shares | $(0.79,\ 0.09,\ 0.12)$ |
+
+**Table 1.** Stage-by-stage values for Alice under rejection shock. A loss to Value and Reward raises the Safety logit, yielding a larger Safety share.
 
 Under the same event, Bob's encoder yields $I=(0.18,0.58,0.08)$ and shares $(0.74,0.14,0.12)$. With $Exp\to0$, prediction error vanishes and shares return to $(0.33,0.33,0.33)$. When $I>Exp$, Value and Reward take the larger shares.
 
