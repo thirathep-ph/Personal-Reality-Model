@@ -127,8 +127,9 @@
 
   <div class="intro">
     This is a toy model — not self-help advice. Personal reality is the value and importance a person assigns to things
-    across multiple dimensions — people, objects, reputation, goals, and more. Because each person values those dimensions
-    differently, the same event shifts Safety · Value · Reward into a different balance for everyone.
+    across multiple dimensions — people, objects, reputation, goals, and more. Each thing lands somewhere on the
+    Safety · Value · Reward axes according to what it gives you. Because each person places them differently, the same
+    event shifts S · V · R into a different balance for everyone.
   </div>
 
   <h2>The equations</h2>
@@ -169,7 +170,7 @@
     </div>
   </div>
 
-  <h2>Personal reality in embedding space</h2>
+  <h2>Personal reality vectors</h2>
   <div class="card">
     <div class="axes-row">
       <div class="axis-person-card" id="cardAlice">
@@ -193,7 +194,8 @@
   <div class="notes">
     <p><b>How to read it:</b> when ΔΦₜ &lt; 0 drives Value and Reward down, Safety auto-spikes so w_S·S + w_V·V + w_R·R stays equal to 1 — the model’s version of defensive withdrawal, silence, or cutting ties.</p>
     <p><b>Emotional autonomy</b> (Expₜ → 0) means prediction error disappears even if the event is bad; behavior is no longer reactive to someone else’s outdated model of you.</p>
-    <p><b>Why people differ:</b> Alice, Bob, and Charlie annotate the same items (money, partner, work…) but place them at different coordinates in the Safety · Value · Reward space. That is why the same event moves them into different balances.</p>
+    <p><b>Why people differ:</b> Alice, Bob, and Charlie annotate the same items (money, partner, work, health, freedom) but place them at different coordinates in the Safety · Value · Reward space. That is why the same event moves them into different balances.</p>
+    <p><b>Drag</b> any panel to rotate its space and see the vectors from another angle.</p>
   </div>
 </div>
 
@@ -323,11 +325,18 @@ document.addEventListener('DOMContentLoaded', () => {
     Charlie: { s: -0.05, v: -0.20, r: 0.35 }, // Reward-first: items pulled up
   };
 
-  function proj(s, v, r) {
-    // R straight up, V straight right, S down-left 45° — matches the sketch.
+  // Rotation angle per person (radians), adjustable by dragging each panel.
+  const rotation = { Alice: 0, Bob: 0, Charlie: 0 };
+
+  function proj(s, v, r, angle = 0) {
+    // Rotate the V/S plane around the vertical (R) axis, then project:
+    // R straight up, V right, S down-left at the default angle.
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const vr = v * cos - s * sin;
+    const sr = v * sin + s * cos;
     const cx = 55, cy = 118, scale = 48;
-    const x = cx + v * scale - s * scale * 0.75;
-    const y = cy - r * scale + s * scale * 0.75;
+    const x = cx + vr * scale - sr * scale * 0.75;
+    const y = cy - r * scale + sr * scale * 0.75;
     return { x, y };
   }
 
@@ -338,10 +347,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const edge = dark ? '#444' : '#999';
     const txt = dark ? '#888' : '#666';
 
-    const O = proj(0,0,0);
-    const S = proj(1,0,0);
-    const V = proj(0,1,0);
-    const R = proj(0,0,1);
+    const angle = rotation[person];
+    const O = proj(0,0,0,angle);
+    const S = proj(1,0,0,angle);
+    const V = proj(0,1,0,angle);
+    const R = proj(0,0,1,angle);
 
     // axes
     for (const [a, b, name, dx, dy] of [
@@ -367,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const s = clamp(item.s + shift.s);
       const v = clamp(item.v + shift.v);
       const r = clamp(item.r + shift.r);
-      const pp = proj(s, v, r);
+      const pp = proj(s, v, r, angle);
       const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
       circle.setAttribute('cx', pp.x); circle.setAttribute('cy', pp.y);
       circle.setAttribute('r', 3); circle.setAttribute('fill', item.color);
@@ -378,6 +388,24 @@ document.addEventListener('DOMContentLoaded', () => {
       label.setAttribute('text-anchor', 'middle'); label.textContent = item.label;
       svg.appendChild(label);
     });
+
+    // drag to rotate
+    let dragging = false, lastX = 0;
+    const onDown = (e) => { dragging = true; lastX = e.clientX ?? e.touches?.[0]?.clientX ?? 0; };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const x = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+      rotation[person] += (x - lastX) * 0.01;
+      lastX = x;
+      drawAxis(svgId, person);
+    };
+    const onUp = () => { dragging = false; };
+    svg.onpointerdown = onDown;
+    svg.onpointermove = onMove;
+    svg.onpointerup = onUp;
+    svg.onpointerleave = onUp;
+    svg.style.cursor = 'grab';
+    svg.style.touchAction = 'none';
   }
 
   function drawAllAxes() {
