@@ -9,11 +9,13 @@ A minimalist computational note on a conceptual dynamical framework modeling hum
 
 ### 1. Personal Reality ($\mathcal{W}_t$)
 
-A time-dependent weight matrix shaped by past experience and conditioning:
+A time-dependent weight matrix shaped by past experience and conditioning across multiple axes — people, objects, reputation, goals, and more. Each axis carries its own weight, so $\mathcal{W}_t$ is inherently multidimensional: two people looking at the same event can interpret it differently because their matrices assign different importance to those axes.
 
 $$
 \mathcal{W}_{t+1} = \mathcal{W}_t + \eta \cdot \mathcal{L}\!\left(E_{\mathcal{W}_t}(x_t),\, y_t\right)
 $$
+
+This is why Safety ($S_t$), Value ($V_t$), and Reward ($R_t$) priors differ from person to person: the same shock to $V_t$ or $R_t$ triggers a different $S_t$ compensation depending on what an individual's $\mathcal{W}_t$ weighs most.
 
 Interpersonal drift arises when someone's current state ($\mathcal{W}_{t_n}$) is predicted with an outdated surrogate model ($\mathcal{W}_{t_0}$).
 
