@@ -110,9 +110,11 @@ Bob, facing the same event, reads it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74
 
 **Figure 2.** Alice, Bob, and Charlie. Each dot is something they value — money, a partner, work, health, freedom. Where the dot sits shows how much that thing serves Safety, Value, or Reward for that person.
 
-## Scope *
+## Disclaimer *
 
-This is a simplified description of one pattern in how people respond to events — not an account of everything that makes a person who they are. Its constants were chosen to make the examples clear, not measured from data. It is not a clinical or diagnostic tool.
+This project is an educational conceptual model, not medical, psychological, or therapeutic advice. It is not intended to diagnose, treat, or influence any person's condition or behavior, and no professional–client relationship is created by reading or using it. Its constants were chosen to make the examples clear, not measured from data, and it does not predict real behavior.
+
+To the fullest extent permitted by law, the author makes no warranties and is not liable for any loss, damage, or harm arising from the use of, or reliance on, this model, its outputs, or the accompanying simulator. Use it at your own risk. For personal or clinical guidance, consult a qualified professional.
 
 ## 4. Conclusion
 
