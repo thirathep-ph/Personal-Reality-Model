@@ -136,7 +136,7 @@
   <div class="card">
     <div class="eq"><span class="katex">\(I_t = E_{\mathcal{W}_t}(x_t)\)</span></div>
     <div class="eq"><span class="katex">\(\Delta\Phi_t = I_t - Exp_t(\mathcal{W}_t)\)</span></div>
-    <div class="eq"><span class="katex">\(w_S S_t + w_V V_t + w_R R_t = 1\)</span></div>
+    <div class="eq"><span class="katex">\((S_t, V_t, R_t) = \mathrm{softmax}\!\left(z_S, z_V, z_R\right)\)</span></div>
     <div class="eq"><span class="katex">\(a_t = \arg\min_{a \in \mathcal{A}} \left| 1 - \mathbf{w}_t^\top (\mathbf{z}_t + \Delta\mathbf{z}(a,\Delta\Phi_t)) \right|\)</span></div>
   </div>
 
@@ -158,9 +158,14 @@
         <span data-tip="What you expected before the event. High expectation + bad outcome = larger emotional delta.">?</span>
       </label>
       <input type="range" id="exp" min="0" max="1" step="0.05" value="0.33">
+      <label>
+        Decision sharpness <span class="value-chip" id="tauVal">1.20</span> (τ)
+        <span data-tip="Temperature of the softmax decision head. Low τ = one dimension dominates (crisp decision). High τ = shares stay mixed (hesitant).">?</span>
+      </label>
+      <input type="range" id="tau" min="0.3" max="2.0" step="0.05" value="1.2">
       <div class="presets">
         <button id="pBaseline" class="active" data-tip="No shock. Value, Reward, Safety stay near their priors (≈⅓ each).">Baseline Equilibrium</button>
-        <button id="pRejection" data-tip="Rejection shock: Value and Reward drop, so Safety spikes to keep the sum at 1. This is defensive withdrawal or silence.">Unmet Expectation / Rejection Shock</button>
+        <button id="pRejection" data-tip="Rejection shock: Value and Reward drop, so Safety takes the larger share. This is defensive withdrawal or silence.">Unmet Expectation / Rejection Shock</button>
         <button id="pAutonomy" data-tip="Emotional autonomy: expectation → 0, so prediction error collapses regardless of what happens. Behavior stops reacting to others' updates.">Emotional Autonomy (Expₜ → 0)</button>
       </div>
     </div>
@@ -192,7 +197,7 @@
   </div>
 
   <div class="notes">
-    <p><b>How to read it:</b> when ΔΦₜ &lt; 0 drives Value and Reward down, Safety auto-spikes so w_S·S + w_V·V + w_R·R stays equal to 1 — the model’s version of defensive withdrawal, silence, or cutting ties.</p>
+    <p><b>How to read it:</b> when ΔΦₜ &lt; 0 lowers the logits of Value and Reward, Safety takes a larger share of the total — the model’s version of defensive withdrawal, silence, or cutting ties.</p>
     <p><b>Emotional autonomy</b> (Expₜ → 0) means prediction error disappears even if the event is bad; behavior is no longer reactive to someone else’s outdated model of you.</p>
     <p><b>Why people differ:</b> Alice, Bob, and Charlie annotate the same items (money, partner, work, health, freedom) but place them at different coordinates in the Safety · Value · Reward space. That is why the same event moves them into different balances.</p>
     <p><b>Drag</b> any panel to rotate its space and see the vectors from another angle.</p>
@@ -224,9 +229,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const dvEl = document.getElementById('dv');
   const drEl = document.getElementById('dr');
   const expEl = document.getElementById('exp');
+  const tauEl = document.getElementById('tau');
   const dvV = document.getElementById('dvVal');
   const drV = document.getElementById('drVal');
   const expV = document.getElementById('expVal');
+  const tauV = document.getElementById('tauVal');
   const status = document.getElementById('status');
   const svg = document.getElementById('chart');
 
@@ -261,6 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function apply(p) {
     dvEl.value = p.dv; drEl.value = p.dr; expEl.value = p.exp;
     dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
+    tauV.textContent = (+tauEl.value).toFixed(2);
     compute();
   }
 
@@ -268,9 +276,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pRejection').onclick = () => { apply(presets.Rejection); setButtons('Rejection'); };
   document.getElementById('pAutonomy').onclick = () => { apply(presets.Autonomy); setButtons('Autonomy'); };
 
-  [dvEl, drEl, expEl].forEach(el => el.oninput = () => {
-    const p = { dv: +dvEl.value, dr: +drEl.value, exp: +expEl.value };
-    dvV.textContent = p.dv.toFixed(2); drV.textContent = p.dr.toFixed(2); expV.textContent = p.exp.toFixed(2);
+  [dvEl, drEl, expEl, tauEl].forEach(el => el.oninput = () => {
+    dvV.textContent = (+dvEl.value).toFixed(2);
+    drV.textContent = (+drEl.value).toFixed(2);
+    expV.textContent = (+expEl.value).toFixed(2);
+    tauV.textContent = (+tauEl.value).toFixed(2);
     setButtons(null); compute();
   });
 
@@ -280,9 +290,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const dV = +dvEl.value;
     const dR = +drEl.value;
     const exp = +expEl.value;
-    const V = clamp(1/3 + dV);
-    const R = clamp(1/3 + dR);
-    const S = clamp(1 - V - R);
+    const ETotal = 1; // displayed scale; magnitudes are shares of the total pool
+
+    // logits: a loss to Value or Reward raises Safety by competition
+    const zV = dV * 3;
+    const zR = dR * 3;
+    const zS = 0.6 * (Math.max(0, -zV) + Math.max(0, -zR));
+    const tau = +tauEl.value;
+    const m = Math.max(zS, zV, zR);
+    const eS = Math.exp((zS - m) / tau);
+    const eV = Math.exp((zV - m) / tau);
+    const eR = Math.exp((zR - m) / tau);
+    const sum = eS + eV + eR;
+    const S = eS / sum;
+    const V = eV / sum;
+    const R = eR / sum;
+
     const I = (dV + dR) / 2;
     const dPhi = I - exp;
 
@@ -298,15 +321,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let msg;
     if (S > 0.55) {
-      msg = 'Defensive state: Safety auto-spiked — withdrawal, silence, or cutting ties to restore balance.';
-    } else if (dPhi < -0.15) {
-      msg = 'Negative emotional prediction error (ΔΦₜ &lt; 0): Value and Reward under pressure.';
-    } else if (Math.abs(dPhi) < 0.05) {
-      msg = 'Equilibrium: w_S·S + w_V·V + w_R·R ≈ 1.';
+      msg = 'Defensive state: Safety takes the largest share — withdrawal, silence, or cutting ties.';
+    } else if (zV < -0.1 || zR < -0.1) {
+      msg = 'Value or Reward logit suppressed — shares rebalancing toward Safety.';
     } else {
-      msg = 'Re-balancing in progress.';
+      msg = 'Equilibrium: S · V · R shares are balanced.';
     }
-    status.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
+    status.textContent = msg + ` [S=${S.toFixed(2)} V=${V.toFixed(2)} R=${R.toFixed(2)} τ=${tau.toFixed(2)} ΔΦₜ=${dPhi.toFixed(2)}]`;
   }
 
   /* ---------- 3D embedding space (three panels) ---------- */
