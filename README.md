@@ -6,8 +6,8 @@
 flowchart TB
     subgraph READ["Reading and expecting"]
         direction LR
-        W[Personal reality W^p] --> DEC[Decoder d_p] --> Exp[Expectation Exp_t]
         x[Event x_t] --> E[Encoder f_p] --> I[Interpretation I_t]
+        W[Personal reality W^p] --> DEC[Decoder d_p] --> Exp[Expectation Exp_t]
     end
     Exp --> D[Prediction error ΔΦ_t]
     I --> D
