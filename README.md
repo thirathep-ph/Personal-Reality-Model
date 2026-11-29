@@ -3,15 +3,14 @@
 **[Interactive demo →](https://thirathep-ph.github.io/Personal-Reality-Model/)**
 
 ```mermaid
-flowchart LR
+flowchart TB
     x[Event x_t] --> E[Encoder f_p]
-    W[Personal reality W^p] --> E
-    W --> DEC[Decoder d_p]
-    DEC --> Exp[Expectation Exp_t]
     E --> I[Interpretation I_t]
+    W[Personal reality W^p] --> DEC[Decoder d_p]
+    DEC --> Exp[Expectation Exp_t]
     I --> D[Prediction error ΔΦ_t]
     Exp --> D
-    D --> Z[Safety weights from S · V · R losses]
+    D --> Z[Weights from S · V · R losses]
     Z --> SVR[softmax → S · V · R shares]
     SVR --> a[Action a_t: defensive or offensive]
     a -.->|update, slowed by attachment α| W
