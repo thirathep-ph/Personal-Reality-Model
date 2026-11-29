@@ -4,26 +4,28 @@
 
 ```mermaid
 flowchart LR
-    x[Event x_t] --> E[Personal encoder f_p]
+    x[Event x_t] --> E[Encoder f_p]
     W[Personal reality W^p] --> E
-    W --> Exp[Expectation g W^p]
+    W --> DEC[Decoder d_p]
+    DEC --> Exp[Expectation Exp_t]
     E --> I[Interpretation I_t]
     I --> D[Prediction error ΔΦ_t]
     Exp --> D
-    D --> Z[Weights for S · V · R]
-    Z --> SVR[Safety · Value · Reward shares]
-    SVR --> a[Action a_t]
+    D --> Z[Safety weights from S · V · R losses]
+    Z --> SVR[softmax → S · V · R shares]
+    SVR --> a[Action a_t: defensive or offensive]
+    a -.->|update, slowed by attachment α| W
 ```
 
-**Overview.** An event is read through a person's own way of seeing things, compared with what that person expected, and turned into a balance between Safety, Value, and Reward.
+**Overview.** An event is read by a personal encoder into an interpretation. A personal decoder turns personal reality into an expectation. Their difference drives Safety · Value · Reward shares, which shape a defensive or offensive action — and feed back into personal reality, slowed by attachment.
 
 ## Abstract
 
-We describe a small model of how the same event can lead to different reactions in different people. Every person carries a personal reality: the things they value and how much they matter to them. A personal encoder reads the event in light of that reality. Comparing the reading with what was expected produces a prediction error, which shifts the balance between Safety, Value, and Reward. The model captures three common patterns: becoming defensive after a loss, becoming unbothered when nothing is expected, and recovering when Value and Reward rise.
+We describe a small model of how the same event can lead to different reactions in different people. Every person carries a personal reality: the things they value and how much they matter to them. A personal encoder reads the event; a personal decoder turns that reality into an expectation. Comparing the reading with the expectation produces a prediction error, which shifts the balance between Safety, Value, and Reward. The model captures several patterns: a defensive or offensive safety response after a loss, calm when nothing is expected, staying put under attachment even as error accumulates, and recovery when the loss passes.
 
 ## 1. Introduction
 
-The same event can comfort one person and wound another. We model this difference with two things that vary from person to person: what they value, and how they read events. The event itself is the same; the interpretation is not. That interpretation is then compared with an expectation built from what matters to the person. The difference is not a single mood score — it has three parts, one for Safety, one for Value, and one for Reward. When Value or Reward falls, Safety takes up more of the balance. In everyday terms: withdrawal, silence, or walking away.
+The same event can comfort one person and wound another. We model this with two person-specific components: a reality of what matters, and an encoder for how events are read. A decoder turns that reality into an expectation. The event is the same; the interpretation is not. Comparing interpretation with expectation gives a three-part error — Safety, Value, Reward. A drop in any of them raises the Safety share, which may show as withdrawal or as asserting and protecting. Attachment can hold a person in place even while the error keeps accumulating.
 
 ## 2. Methodology
 
@@ -102,7 +104,9 @@ Alice experiences a rejection — a drop of $0.3$ in both Value and Reward. The 
 
 **Table 1.** Alice under rejection. Value and Reward fall, so Safety rises to 0.79 — withdrawal or silence.
 
-Bob, facing the same event, reads it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74$: same event, different person, different outcome. When expectation drops to zero, the error disappears and the shares level out at $(0.33,0.33,0.33)$. When the reading exceeds expectation, Value and Reward take the larger shares.
+Bob, facing the same event, reads it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74$: same event, different encoder and decoder, different outcome. When expectation drops to zero, the error disappears and the shares level out at $(0.33,0.33,0.33)$. When the reading exceeds expectation, Value and Reward take the larger shares.
+
+A loss felt directly in Safety — feeling unsafe — also raises the Safety share, even if Value and Reward are unchanged. The resulting action may be defensive (withdrawal) or offensive (asserting, protecting); the share alone does not decide the direction. With attachment $\alpha^p$ near 1, the update term $(1-\alpha^p)\eta\Delta\Phi_t^p$ shrinks: the person stays in place even while prediction error keeps accumulating.
 
 ### 3.2 Response patterns
 
@@ -123,7 +127,7 @@ Bob, facing the same event, reads it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74
 
 ## 4. Conclusion
 
-This model links what a person values to how they read an event, and links that reading to a shifting balance between Safety, Value, and Reward. It reproduces a defensive response to loss, a level response when nothing is expected, and a recovery when Value and Reward rise. The model describes how a balance shifts rather than predicting what someone will do.
+This model links what a person values to how they read an event through an encoder, and links that reading to a shifting balance between Safety, Value, and Reward via a decoder-built expectation. It reproduces a defensive or offensive response to loss, a level response when nothing is expected, staying put under attachment, and recovery when the loss passes. The model describes how a balance shifts rather than predicting what someone will do.
 
 ## Disclaimer *
 
