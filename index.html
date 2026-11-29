@@ -129,7 +129,7 @@
         <button id="pBaseline">Baseline</button>
         <button id="pRejection" class="active">Rejection shock</button>
         <button id="pAutonomy">Autonomy (Exp → 0)</button>
-        <button id="pGain">Gain (Exp &lt; I)</button>
+        <button id="pGain" title="Positive action: make someone feel safe, valued, rewarded — their ΔΦ turns positive and they approach instead of withdrawing.">Reassure (positive)</button>
       </div>
       <button id="btnStep" class="step-btn">Step — update personal reality →</button>
       <button id="btnReset" style="margin-top:6px;">Reset</button>
@@ -177,7 +177,7 @@
     <div class="step">
       <div class="step-head"><span class="step-num">4</span><h3>Prediction error ΔΦ<sub>t</sub></h3></div>
       <svg id="vizDelta" viewBox="0 0 100 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Prediction error per axis"></svg>
-      <p>Up (I &gt; Exp) = gain, down (Exp &gt; I) = loss. Losses push Safety up.</p>
+      <p>Up (I &gt; Exp) = gain (feel safe, valued, rewarded) → approach. Down = loss → Safety up.</p>
     </div>
     <div class="step">
       <div class="step-head"><span class="step-num">5</span><h3>Decision: z → softmax</h3></div>
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let msg;
     if(S>0.55) msg='Defensive: Safety takes the largest share.';
     else if(dPhi.v<-0.3||dPhi.r<-0.3) msg='Loss: Value/Reward suppressed — shares rebalancing toward Safety.';
-    else if(dPhi.v>0.3||dPhi.r>0.3) msg='Gain: Value/Reward take the larger shares — satisfaction.';
+    else if(dPhi.v>0.3||dPhi.r>0.3) msg='Positive: feeling safe, valued, rewarded — the person approaches instead of withdrawing.';
     else msg='Equilibrium: S · V · R shares balanced.';
     const f=(v)=>v.toFixed(2);
     status.textContent =

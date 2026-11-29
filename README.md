@@ -17,7 +17,7 @@ flowchart TB
     a -.->|update, slowed by attachment α| W
 ```
 
-**Overview.** An event is read by a personal encoder into an interpretation. A personal decoder turns personal reality into an expectation. Their difference drives Safety · Value · Reward shares, which shape a defensive or offensive action — and feed back into personal reality, slowed by attachment.
+**Overview.** An event is read by a personal encoder into an interpretation. A personal decoder turns personal reality into an expectation. Their difference drives Safety · Value · Reward shares, which shape a defensive or offensive action — or a positive one that makes another person feel safe, valued, and rewarded. Actions feed back into personal reality, slowed by attachment.
 
 ## Abstract
 
@@ -114,6 +114,7 @@ A loss felt directly in Safety — feeling unsafe — also raises the Safety sha
 - **Emotional autonomy.** With no expectation from the decoder, there is no error to react to; the balance stays level.
 - **Attachment.** High $\alpha^p$ holds personal reality in place — the person stays even when prediction error keeps accumulating, reluctant to leave or adapt.
 - **Recovery.** When the loss passes, Safety no longer needs to compensate.
+- **Positive action.** An action that makes someone feel safe, valued, or rewarded raises their interpretation above expectation, so $\Delta\Phi$ becomes positive. The Safety share falls — the person no longer needs a guard — and Value and Reward dominate. They respond by approaching, speaking up, and staying connected rather than withdrawing or attacking.
 
 ### 3.3 Seeing it in the simulator
 
