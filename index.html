@@ -560,7 +560,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function preset(id,dv,dr,exp){
     dvEl.value=dv;drEl.value=dr;expEl.value=exp;
     ['pBaseline','pRejection','pAutonomy','pGain'].forEach(b=>document.getElementById(b).classList.toggle('active',b===id));
-    // changing situation keeps the timeline; just record the new point
+    // each press is an event that accumulates into personal reality
+    const eta=(+etaEl.value)*(1-(+alphaEl.value));
+    const {dPhi}=eieFor(current);
+    const d=drift[current];
+    d.s=clamp(d.s+eta*dPhi.s,-0.5,0.5);
+    d.v=clamp(d.v+eta*dPhi.v,-0.5,0.5);
+    d.r=clamp(d.r+eta*dPhi.r,-0.5,0.5);
     chips();drawAllAxes();compute();record();
   }
   document.getElementById('pBaseline').onclick=()=>preset('pBaseline',0,0,0.33);
