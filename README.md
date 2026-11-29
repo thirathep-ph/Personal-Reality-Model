@@ -38,14 +38,14 @@ $$
 Personal reality is not fixed. After an event it drifts toward what was experienced:
 
 $$
-\mathcal{W}_{t+1}^{p}=\mathcal{W}_t^{p}+\eta\ \Delta\Phi_t^{p}.
+\mathcal{W}_{t+1}^{p}=\mathcal{W}_t^{p}+(1-\alpha^p)\,\eta\ \Delta\Phi_t^{p}.
 $$
 
-Here $\eta$ is how readily the person updates — a small $\eta$ means slow change, a large one means rapid change.
+Here $\eta$ is how readily the person updates; $\alpha^p\in[0,1]$ is attachment — how strongly the person holds on to the current reality. High $\alpha^p$ slows or prevents change: the person is reluctant to leave or adapt even when prediction error accumulates.
 
 Two people can value the same things by different amounts, which is why they start from different expectations.
 
-### 2.2 Encoder, interpretation, and expectation
+### 2.2 Encoder, decoder, interpretation, and expectation
 
 The encoder is personal. It combines what a person values, their own bias $b^p$, and how sensitive each thing is to what happened:
 
@@ -53,10 +53,10 @@ $$
 I_t^p=\sum_i w_i^p\big(\mathbf{z}_i^p+b^p+A_i\ \delta(x_t)\big).
 $$
 
-Expectation comes from what matters to the person:
+A personal decoder $d_p$ turns personal reality into an expectation — what the person predicts will happen given what matters to them:
 
 $$
-Exp_t^p=g(W^p),
+Exp_t^p=d_p(W^p),
 $$
 
 and the prediction error is the difference:
@@ -67,10 +67,10 @@ $$
 
 ### 2.3 From error to balance
 
-A loss to Value or Reward increases the weight on Safety. These weights are then turned into shares that always add up to one:
+A loss to Safety, Value, or Reward raises the Safety weight. This can appear as a defensive response (withdrawal, silence) or an offensive one (asserting, protecting, confronting) — the direction depends on the situation, not on the share itself. These weights are turned into shares that always add up to one:
 
 $$
-z_S=\kappa\max\!\big(0,-(\Delta\Phi_V+\Delta\Phi_R)\big),\quad
+z_S=\kappa\max\!\big(0,-(\Delta\Phi_S+\Delta\Phi_V+\Delta\Phi_R)\big),\quad
 z_V=\kappa\Delta\Phi_V,\quad z_R=\kappa\Delta\Phi_R,
 $$
 
@@ -104,11 +104,12 @@ Alice experiences a rejection — a drop of $0.3$ in both Value and Reward. The 
 
 Bob, facing the same event, reads it as $I=(0.18,0.58,0.08)$ and ends at $S=0.74$: same event, different person, different outcome. When expectation drops to zero, the error disappears and the shares level out at $(0.33,0.33,0.33)$. When the reading exceeds expectation, Value and Reward take the larger shares.
 
-### 3.2 Three patterns
+### 3.2 Response patterns
 
-- **Defensive escalation.** When Value or Reward fall, Safety grows — withdrawal, silence, or cutting ties.
-- **Emotional autonomy.** With no expectation, there is no error to react to; the balance stays level.
-- **Recovery.** When Value and Reward recover, Safety no longer needs to compensate.
+- **Safety response.** A drop in Safety, Value, or Reward raises the Safety share. It may appear defensive (withdrawal, silence) or offensive (asserting, protecting, confronting) — the direction depends on the situation.
+- **Emotional autonomy.** With no expectation from the decoder, there is no error to react to; the balance stays level.
+- **Attachment.** High $\alpha^p$ holds personal reality in place — the person stays even when prediction error keeps accumulating, reluctant to leave or adapt.
+- **Recovery.** When the loss passes, Safety no longer needs to compensate.
 
 ### 3.3 Seeing it in the simulator
 

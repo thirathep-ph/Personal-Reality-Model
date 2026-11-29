@@ -109,9 +109,10 @@
   <h2>The equations</h2>
   <div class="card">
     <div class="eq"><span class="katex">\(I_t^{p}=f_p(x_t;\,W^p,b^p)\)</span></div>
-    <div class="eq"><span class="katex">\(Exp_t^{p}=g(W^p)\)</span></div>
+    <div class="eq"><span class="katex">\(Exp_t^{p}=d_p(W^p)\)</span></div>
     <div class="eq"><span class="katex">\(\Delta\Phi_t^{p}=I_t^{p}-Exp_t^{p}\)</span></div>
     <div class="eq"><span class="katex">\((S_t,V_t,R_t)=\mathrm{softmax}\!\left(z/\tau\right)\)</span></div>
+    <div class="eq"><span class="katex">\(W_{t+1}^{p}=W_t^{p}+(1-\alpha^p)\,\eta\,\Delta\Phi_t^{p}\)</span></div>
   </div>
 
   <h2>Thought experiment</h2>
@@ -144,6 +145,8 @@
         <input type="range" id="tau" min="0.3" max="2.0" step="0.05" value="1.2">
         <label>Learning rate <span class="chip" id="etaVal">0.10</span> (η)</label>
         <input type="range" id="eta" min="0" max="0.5" step="0.01" value="0.1">
+        <label>Attachment <span class="chip" id="alphaVal">0.00</span> (α)</label>
+        <input type="range" id="alpha" min="0" max="0.95" step="0.05" value="0">
       </details>
     </div>
     <div class="chart-wrap">
@@ -205,8 +208,9 @@
   </div>
 
   <div class="notes">
-    <p><b>Encoder–Interpretation–Expectation:</b> the encoder \(f_p\) is personal — two people read the same event differently. Expectation \(g(W^p)\) comes from personal reality itself, not from the event.</p>
-    <p><b>Prediction error:</b> \(\Delta\Phi = I - Exp\) is a three-vector; a loss to Value or Reward raises the Safety logit, so Safety takes a larger share — defensive withdrawal, silence, or cutting ties.</p>
+    <p><b>Encoder → Interpretation, decoder → Expectation:</b> the encoder \(f_p\) is personal — two people read the same event differently. The decoder \(d_p\) turns personal reality into what is expected, not the event itself.</p>
+    <p><b>Prediction error:</b> \(\Delta\Phi = I - Exp\) is a three-vector; a loss to Safety, Value, or Reward raises the Safety share — defensive (withdrawal, silence) or offensive (asserting, protecting).</p>
+    <p><b>Attachment:</b> \(\alpha^p\) holds personal reality in place — high attachment means staying even as prediction error accumulates.</p>
     <p><b>Drag</b> any vector panel to rotate its space.</p>
   </div>
 </div>
@@ -256,10 +260,10 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- DOM ---------- */
   const dvEl=document.getElementById('dv'), drEl=document.getElementById('dr'),
         expEl=document.getElementById('exp'), tauEl=document.getElementById('tau'),
-        etaEl=document.getElementById('eta');
+        etaEl=document.getElementById('eta'), alphaEl=document.getElementById('alpha');
   const dvV=document.getElementById('dvVal'), drV=document.getElementById('drVal'),
         expV=document.getElementById('expVal'), tauV=document.getElementById('tauVal'),
-        etaV=document.getElementById('etaVal');
+        etaV=document.getElementById('etaVal'), alphaV=document.getElementById('alphaVal');
   const status=document.getElementById('status');
   const chart=document.getElementById('chart');
   const tsChart=document.getElementById('tsChart');
@@ -295,6 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     expV.textContent=(+expEl.value).toFixed(2);
     tauV.textContent=(+tauEl.value).toFixed(2);
     etaV.textContent=(+etaEl.value).toFixed(2);
+    alphaV.textContent=(+alphaEl.value).toFixed(2);
   }
 
   /* ---------- EIE ---------- */
@@ -329,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const {W,I,Exp,dPhi}=eieFor(current);
     const tau=+tauEl.value;
     const kappa=1.2;
-    const zS = kappa*Math.max(0,-(dPhi.v+dPhi.r));
+    const zS = kappa*Math.max(0,-(dPhi.s+dPhi.v+dPhi.r));
     const zV = kappa*dPhi.v;
     const zR = kappa*dPhi.r;
     const m=Math.max(zS,zV,zR);
@@ -393,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const {I,Exp}=eieFor(current);
     const dp={s:I.s-Exp.s, v:I.v-Exp.v, r:I.r-Exp.r};
     const k=+tauEl.value;
-    const zS2=1.2*Math.max(0,-(dp.v+dp.r)), zV2=1.2*dp.v, zR2=1.2*dp.r;
+    const zS2=1.2*Math.max(0,-(dp.s+dp.v+dp.r)), zV2=1.2*dp.v, zR2=1.2*dp.r;
     const m=Math.max(zS2,zV2,zR2);
     const eS=Math.exp((zS2-m)/k), eV=Math.exp((zV2-m)/k), eR=Math.exp((zR2-m)/k), sm=eS+eV+eR;
     history.push({S:eS/sm, V:eV/sm, R:eR/sm});
@@ -538,7 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------- Events ---------- */
-  [dvEl,drEl,expEl,tauEl,etaEl].forEach(el=>{
+  [dvEl,drEl,expEl,tauEl,etaEl,alphaEl].forEach(el=>{
     el.oninput=()=>{chips();compute();};
     el.onchange=()=>record();
   });
@@ -562,7 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pAutonomy').onclick=()=>preset('pAutonomy',0,0,0);
   document.getElementById('pGain').onclick=()=>preset('pGain',0.3,0.3,0.1);
   document.getElementById('btnStep').onclick=()=>{
-    const eta=+etaEl.value;
+    const eta=(+etaEl.value)*(1-(+alphaEl.value));
     const {dPhi}=eieFor(current);
     const d=drift[current];
     d.s=clamp(d.s+eta*dPhi.s,-0.5,0.5);
